@@ -292,14 +292,24 @@ function playVideo(url, type, title) {
         hls = new Hls();
         hls.loadSource(finalUrl);
         hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-        hls.on(Hls.Events.ERROR, (e, data) => {
-            if (data.fatal && !finalUrl.startsWith('/api/stream')) {
-                hls.destroy();
-                hls = new Hls();
-                hls.loadSource(`/api/stream?url=${encodeURIComponent(url)}`);
-                hls.attachMedia(video);
-                hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+                hls.on(Hls.Events.ERROR, (e, data) => {
+            if (data.fatal) {
+                if (!finalUrl.startsWith('/api/stream')) {
+                    hls.destroy();
+                    hls = new Hls();
+                    hls.loadSource(`/api/stream?url=${encodeURIComponent(url)}`);
+                    hls.attachMedia(video);
+                    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+                    hls.on(Hls.Events.ERROR, (e2, d2) => {
+                        if (d2.fatal) {
+                            document.getElementById('status-badge').innerText = '⚠️ Canal Offline';
+                            document.getElementById('now-title').innerText = `${title} (Sinal indisponível na origem)`;
+                        }
+                    });
+                } else {
+                    document.getElementById('status-badge').innerText = '⚠️ Canal Offline';
+                    document.getElementById('now-title').innerText = `${title} (Sinal indisponível na origem)`;
+                }
             }
         });
     } else {
