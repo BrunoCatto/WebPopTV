@@ -146,32 +146,6 @@ const catDictionary = {
     'Lifestyle': 'Estilo de Vida', 'Business': 'Negócios', 'Shop': 'Vendas'
 };
 
-const publicSeries = [
-    // ANIMES CLÁSSICOS (Coleções completas com dezenas de episódios)
-    { id: 'astro-boy-1963', title: 'Astro Boy (1963)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/astro-boy-1963' },
-    { id: 'speed-racer-english-dub', title: 'Speed Racer (Série Completa)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/speed-racer-english-dub' },
-    { id: 'kimba-the-white-lion-1965', title: 'Kimba, o Leão Branco (52 Eps)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/kimba-the-white-lion-1965' },
-    { id: 'gigantor-1964', title: 'Gigantor / Tetsujin 28', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/gigantor-1964' },
-    { id: 'star-blazers-space-battleship-yamato', title: 'Patrulha Estelar (Yamato)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/star-blazers-space-battleship-yamato' },
-
-    // DESENHOS CLÁSSICOS (Coleções extensas)
-    { id: 'Popeye_the_Sailor_Man', title: 'Popeye (Coleção Completa)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/Popeye_the_Sailor_Man' },
-    { id: 'superman_1941', title: 'Superman Fleischer (Todos os Eps)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/superman_1941' },
-    { id: 'Woody_Woodpecker_Cartoons', title: 'Pica-Pau Clássico (Coleção)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/Woody_Woodpecker_Cartoons' },
-    { id: 'classic-cartoons-collection', title: 'Clássicos da Animação (100+ Eps)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/classic-cartoons-collection' },
-    { id: 'felix_the_cat_cartoons', title: 'Gato Félix (Coleção)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/felix_the_cat_cartoons' },
-
-    // SÉRIES CLÁSSICAS (Temporadas completas)
-    { id: 'Sherlock_Holmes_1954', title: 'Sherlock Holmes (39 Episódios)', category: 'Séries Policiais', thumb: ARCHIVE + '/services/img/Sherlock_Holmes_1954' },
-    { id: 'Dragnet_TV_Series', title: 'Dragnet (75+ Episódios)', category: 'Séries Policiais', thumb: ARCHIVE + '/services/img/Dragnet_TV_Series' },
-    { id: 'The_Beverly_Hillbillies', title: 'A Família Buscapé (50+ Eps)', category: 'Séries de Comédia', thumb: ARCHIVE + '/services/img/The_Beverly_Hillbillies' },
-    { id: 'The_Lucy_Show', title: 'The Lucy Show (30+ Eps)', category: 'Séries de Comédia', thumb: ARCHIVE + '/services/img/The_Lucy_Show' },
-    { id: 'Bonanza_TV_Series', title: 'Bonanza (Temporadas Clássicas)', category: 'Séries de Faroeste', thumb: ARCHIVE + '/services/img/Bonanza_TV_Series' },
-    { id: 'The_Lone_Ranger_TV', title: 'O Cavaleiro Solitário (40+ Eps)', category: 'Séries de Faroeste', thumb: ARCHIVE + '/services/img/The_Lone_Ranger_TV' },
-    { id: 'Flash_Gordon_1936_Serial', title: 'Flash Gordon (Seriado Completo)', category: 'Ficção & Aventura', thumb: ARCHIVE + '/services/img/Flash_Gordon_1936_Serial' },
-    { id: 'One_Step_Beyond_TV', title: 'One Step Beyond (Suspense)', category: 'Ficção & Aventura', thumb: ARCHIVE + '/services/img/One_Step_Beyond_TV' }
-];
-
 async function init() { await loadTV(); }
 
 async function switchTab(tab, btn) {
@@ -179,16 +153,16 @@ async function switchTab(tab, btn) {
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('search').value = '';
-    document.getElementById('episodes-box').style.display = tab === 'series' ? 'block' : 'none';
-    document.getElementById('stage-area').classList.toggle('full-video', tab !== 'series');
+    document.getElementById('episodes-box').style.display = tab === 'series' ? 'flex' : 'none';
 
     if (tab === 'tv' && !dataCache.tv.length) await loadTV();
     else if (tab === 'movies' && !dataCache.movies.length) await loadMovies();
-    else if (tab === 'series' && !dataCache.series.length) dataCache.series = publicSeries;
+    else if (tab === 'series' && !dataCache.series.length) await loadSeries();
 
     populateCategories();
     renderList();
 }
+
 function translateCategory(raw) {
     if (!raw) return 'Geral';
     const first = raw.split(';')[0].trim();
@@ -247,6 +221,42 @@ async function loadMovies() {
         }));
     } catch (e) { list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar filmes.</div>'; }
 }
+async function loadSeries() {
+    const list = document.getElementById('list');
+    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando séries, animes e desenhos reais...</div>';
+
+    const queries = [
+        { q: 'subject:("anime" OR "japanese animation") AND mediatype:(movies)', cat: 'Animes' },
+        { q: 'collection:(classic_cartoons) AND mediatype:(movies)', cat: 'Desenhos Clássicos' },
+        { q: 'collection:(classic_tv) AND mediatype:(movies)', cat: 'Séries Clássicas' },
+        { q: 'subject:("science fiction" AND "television") AND mediatype:(movies)', cat: 'Séries Sci-Fi & Mistério' }
+    ];
+
+    try {
+        const results = await Promise.all(
+            queries.map(async (item) => {
+                const url = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year&sort[]=downloads+desc&rows=30&page=1&output=json`;
+                const res = await fetch(url);
+                const json = await res.json();
+                return (json.response?.docs || []).map(doc => ({
+                    id: doc.identifier,
+                    title: `${doc.title} ${doc.year ? '(' + doc.year + ')' : ''}`,
+                    category: item.cat,
+                    thumb: `${ARCHIVE}/services/img/${doc.identifier}`
+                }));
+            })
+        );
+
+        const seen = new Set();
+        dataCache.series = results.flat().filter(s => {
+            if (seen.has(s.id)) return false;
+            seen.add(s.id);
+            return true;
+        });
+    } catch (e) {
+        list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao buscar séries no catálogo.</div>';
+    }
+}
 
 function populateCategories() {
     const select = document.getElementById('category-select');
@@ -294,8 +304,8 @@ async function playArchiveItem(identifier, title) {
     try {
         const res = await fetch(ARCHIVE + '/metadata/' + identifier);
         const meta = await res.json();
-        const mp4 = (meta.files || []).find(f => f.name.endsWith('.mp4'));
-        if (!mp4) throw new Error('MP4 não encontrado.');
+        const mp4 = (meta.files || []).find(f => /\.(mp4|webm|ogv|m4v)$/i.test(f.name) && !f.name.includes('_512kb'));
+        if (!mp4) throw new Error('Vídeo não encontrado.');
         playVideo(ARCHIVE + '/download/' + identifier + '/' + encodeURIComponent(mp4.name), 'mp4', title);
     } catch (e) { document.getElementById('now-title').innerText = `Indisponível: ${e.message}`; }
 }
@@ -312,7 +322,7 @@ async function loadArchiveEpisodes(series) {
         const res = await fetch(ARCHIVE + '/metadata/' + series.id);
         const meta = await res.json();
         const videoFiles = (meta.files || [])
-            .filter(f => /\.(mp4|webm|ogv)$/i.test(f.name) && !f.name.includes('_512kb'))
+            .filter(f => /\.(mp4|webm|ogv|m4v)$/i.test(f.name) && !f.name.includes('_512kb'))
             .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 
         document.getElementById('ep-total-badge').innerText = `${videoFiles.length} eps`;
@@ -336,9 +346,7 @@ async function loadArchiveEpisodes(series) {
             };
             grid.appendChild(btn);
         });
-    } catch (e) {
-        grid.innerHTML = '<div style="color:#fca5a5;padding:10px;">Erro ao listar episódios.</div>';
-    }
+    } catch (e) { grid.innerHTML = 'Erro ao listar episódios.'; }
 }
 
 function playVideo(url, type, title) {
@@ -354,7 +362,8 @@ function playVideo(url, type, title) {
         hls = new Hls();
         hls.loadSource(finalUrl);
         hls.attachMedia(video);
-                hls.on(Hls.Events.ERROR, (e, data) => {
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+        hls.on(Hls.Events.ERROR, (e, data) => {
             if (data.fatal) {
                 if (!finalUrl.startsWith('/api/stream')) {
                     hls.destroy();
