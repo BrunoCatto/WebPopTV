@@ -164,6 +164,26 @@
         <div class="ep-grid" id="ep-grid"></div>
     </div>
 </div>
+    <div class="modal-backdrop" id="donate-modal" onclick="if(event.target===this) closeDonateModal()">
+    <div class="modal-card">
+        <button type="button" class="modal-close" onclick="closeDonateModal()">✕</button>
+        <div style="font-size:2.4rem;margin-bottom:6px;">☕💛</div>
+        <h3 style="color:#fff;font-size:1.3rem;margin-bottom:8px;">Apoie o CineTV Aberta</h3>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.5;">
+            Este player é mantido de forma gratuita e aberta. Sua contribuição espontânea de <strong>qualquer valor</strong> ajuda a custear servidor, domínio e melhorias!
+        </p>
+        <div class="donate-values">
+            <span class="val-chip">R$ 5,00</span>
+            <span class="val-chip">R$ 10,00</span>
+            <span class="val-chip">R$ 20,00</span>
+            <span class="val-chip">Outro Valor</span>
+        </div>
+        <div class="pix-box" id="pix-key-text">d8a6f2eb-9ee1-4c74-b9ca-020d273979f5</div>
+        <button type="button" class="btn-copy-pix" id="btn-copy-pix" onclick="copyPixKey()">
+            📋 Copiar Chave Pix
+        </button>
+    </div>
+</div>
 <script>
 const ARCHIVE = 'https://' + 'archive.org';
 const IPTV_BR = 'https://' + 'iptv-org.github.io/iptv/countries/br.m3u';
