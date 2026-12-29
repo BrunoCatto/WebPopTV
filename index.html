@@ -303,20 +303,32 @@ async function playArchiveItem(identifier, title) {
 async function loadArchiveEpisodes(series) {
     const box = document.getElementById('episodes-box');
     const grid = document.getElementById('ep-grid');
-    box.style.display = 'block';
-    document.getElementById('series-heading').innerText = series.title;
-    grid.innerHTML = 'Carregando episódios...';
+    box.style.display = 'flex';
+    document.getElementById('series-title-text').innerText = series.title;
+    document.getElementById('ep-total-badge').innerText = '...';
+    grid.innerHTML = '<div style="color:#9ca3af;padding:10px;">Buscando episódios...</div>';
 
     try {
         const res = await fetch(ARCHIVE + '/metadata/' + series.id);
         const meta = await res.json();
-        const mp4Files = (meta.files || []).filter(f => f.name.endsWith('.mp4'));
+        const videoFiles = (meta.files || [])
+            .filter(f => /\.(mp4|webm|ogv)$/i.test(f.name) && !f.name.includes('_512kb'))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
+        document.getElementById('ep-total-badge').innerText = `${videoFiles.length} eps`;
         grid.innerHTML = '';
-        mp4Files.forEach((f, idx) => {
+
+        if (!videoFiles.length) {
+            grid.innerHTML = '<div style="color:#fca5a5;padding:10px;">Nenhum episódio disponível.</div>';
+            return;
+        }
+
+        videoFiles.forEach((f, idx) => {
             const btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'ep-btn';
-            const cleanName = f.title || f.name.replace('.mp4', '').replace(/_/g, ' ');
-            btn.innerHTML = `<div style="font-size:.75rem;color:#10b981;font-weight:bold;">Episódio ${idx + 1}</div><div style="font-size:.85rem;margin-top:4px;">${cleanName}</div>`;
+            btn.type = 'button';
+            btn.className = 'ep-btn';
+            const cleanName = (f.title || f.name.replace(/\.[^/.]+$/, '').replace(/_/g, ' ')).trim();
+            btn.innerHTML = `<div style="font-size:.75rem;color:#10b981;font-weight:bold;">Episódio ${idx + 1}</div><div style="font-size:.84rem;margin-top:3px;line-height:1.3;">${cleanName}</div>`;
             btn.onclick = () => {
                 document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
@@ -324,7 +336,9 @@ async function loadArchiveEpisodes(series) {
             };
             grid.appendChild(btn);
         });
-    } catch (e) { grid.innerHTML = 'Erro ao listar episódios.'; }
+    } catch (e) {
+        grid.innerHTML = '<div style="color:#fca5a5;padding:10px;">Erro ao listar episódios.</div>';
+    }
 }
 
 function playVideo(url, type, title) {
