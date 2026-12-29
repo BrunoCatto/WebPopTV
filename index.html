@@ -255,17 +255,16 @@ async function loadMovies() {
         }));
     } catch (e) { list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar filmes.</div>'; }
 }
+
 async function loadSeries() {
     const list = document.getElementById('list');
-    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando séries, animes e desenhos reais...</div>';
-
+    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando séries e animes...</div>';
     const queries = [
         { q: 'subject:("anime" OR "japanese animation") AND mediatype:(movies)', cat: 'Animes' },
         { q: 'collection:(classic_cartoons) AND mediatype:(movies)', cat: 'Desenhos Clássicos' },
         { q: 'collection:(classic_tv) AND mediatype:(movies)', cat: 'Séries Clássicas' },
         { q: 'subject:("science fiction" AND "television") AND mediatype:(movies)', cat: 'Séries Sci-Fi & Mistério' }
     ];
-
     try {
         const results = await Promise.all(
             queries.map(async (item) => {
@@ -280,18 +279,10 @@ async function loadSeries() {
                 }));
             })
         );
-
         const seen = new Set();
-        dataCache.series = results.flat().filter(s => {
-            if (seen.has(s.id)) return false;
-            seen.add(s.id);
-            return true;
-        });
-    } catch (e) {
-        list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao buscar séries no catálogo.</div>';
-    }
+        dataCache.series = results.flat().filter(s => !seen.has(s.id) && seen.add(s.id));
+    } catch (e) { list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao buscar séries.</div>'; }
 }
-
 function populateCategories() {
     const select = document.getElementById('category-select');
     const items = dataCache[currentTab] || [];
@@ -325,9 +316,31 @@ function renderList() {
     });
 }
 
+function showOverlay(mode, title = '') {
+    const ov = document.getElementById('player-overlay');
+    if (!ov) return;
+    if (mode === 'hide') { ov.style.display = 'none'; return; }
+    ov.style.display = 'flex';
+    if (mode === 'offline') {
+        ov.innerHTML = `
+            <div class="offline-icon">📡❌</div>
+            <div class="overlay-badge" style="color:#fca5a5;border-color:#ef4444;background:rgba(239,68,68,.15);">SINAL INDISPONÍVEL</div>
+            <div class="overlay-title" style="font-size:1.35rem;">${title}</div>
+            <div class="overlay-sub">Este canal está temporariamente fora do ar na fonte transmissora ou bloqueado para reprodução web. Selecione outro canal na lista ao lado.</div>
+        `;
+    }
+}
+
+function playFirstAvailable() {
+    const firstCard = document.querySelector('#list .item-card');
+    if (firstCard) firstCard.click();
+}
+
 async function selectItem(item, el) {
     document.querySelectorAll('.item-card').forEach(c => c.classList.remove('active'));
     el.classList.add('active');
+    showOverlay('hide');
+
     if (currentTab === 'tv') playVideo(item.url, 'hls', item.title);
     else if (currentTab === 'movies') await playArchiveItem(item.id, item.title);
     else if (currentTab === 'series') await loadArchiveEpisodes(item);
@@ -376,19 +389,28 @@ async function loadArchiveEpisodes(series) {
             btn.onclick = () => {
                 document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
+                showOverlay('hide');
                 playVideo(ARCHIVE + '/download/' + series.id + '/' + encodeURIComponent(f.name), 'mp4', `${series.title} - Ep. ${idx + 1}`);
             };
             grid.appendChild(btn);
         });
-    } catch (e) { grid.innerHTML = 'Erro ao listar episódios.'; }
+    } catch (e) { grid.innerHTML = '<div style="color:#fca5a5;padding:10px;">Erro ao listar episódios.</div>'; }
 }
 
 function playVideo(url, type, title) {
     const video = document.getElementById('video');
     document.getElementById('now-title').innerText = title;
     document.getElementById('status-badge').innerText = type.toUpperCase();
+    showOverlay('hide');
+
     if (hls) { hls.destroy(); hls = null; }
     video.removeAttribute('src'); video.load();
+
+    const setOffline = () => {
+        document.getElementById('status-badge').innerText = '⚠️ Offline';
+        document.getElementById('now-title').innerText = `${title} (Fora do ar)`;
+        showOverlay('offline', title);
+    };
 
     if (type === 'hls' && typeof Hls !== 'undefined' && Hls.isSupported()) {
         const needsProxy = url.startsWith('http://') || url.includes('jmp2.uk');
@@ -405,20 +427,15 @@ function playVideo(url, type, title) {
                     hls.loadSource(`/api/stream?url=${encodeURIComponent(url)}`);
                     hls.attachMedia(video);
                     hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-                    hls.on(Hls.Events.ERROR, (e2, d2) => {
-                        if (d2.fatal) {
-                            document.getElementById('status-badge').innerText = '⚠️ Canal Offline';
-                            document.getElementById('now-title').innerText = `${title} (Sinal indisponível na origem)`;
-                        }
-                    });
+                    hls.on(Hls.Events.ERROR, (e2, d2) => { if (d2.fatal) setOffline(); });
                 } else {
-                    document.getElementById('status-badge').innerText = '⚠️ Canal Offline';
-                    document.getElementById('now-title').innerText = `${title} (Sinal indisponível na origem)`;
+                    setOffline();
                 }
             }
         });
     } else {
         video.src = url;
+        video.onerror = setOffline;
         video.play().catch(() => {});
     }
 }
