@@ -3,241 +3,116 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Xtream WebPlayer Pro</title>
-     <script src="https://jsdelivr.net"></script>
-     <script src="https://jsdelivr.net"></script>
-    <style>
-        :root {
-            --bg: #0b0f19;
-            --panel: #131b2e;
-            --card: #1e293b;
-            --primary: #3b82f6;
-            --primary-hover: #2563eb;
-            --text: #f1f5f9;
-            --muted: #94a3b8;
-            --border: #283548;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
-        body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; }
-
-        /* LOGIN */
-        #login-view {
-            display: flex; align-items: center; justify-content: center; height: 100vh; padding: 20px;
-        }
-        .login-box {
-            background: var(--panel); padding: 30px; border-radius: 12px; width: 100%; max-width: 420px;
-            border: 1px solid var(--border); box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-        }
-        .login-box h2 { text-align: center; margin-bottom: 20px; color: var(--primary); }
-        .field { margin-bottom: 14px; }
-        .field label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
-        .field input, .field select {
-            width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--border);
-            background: var(--bg); color: var(--text); outline: none; font-size: 0.95rem;
-        }
-        .field input:focus { border-color: var(--primary); }
-        .checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; font-size: 0.85rem; color: var(--muted); }
-        .checkbox-row input { width: auto; }
-        .btn {
-            width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none;
-            border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: 0.2s;
-        }
-        .btn:hover { background: var(--primary-hover); }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .error-msg {
-            margin-top: 12px; padding: 10px; background: rgba(239,68,68,0.15); border: 1px solid #ef4444;
-            color: #fca5a5; border-radius: 6px; font-size: 0.85rem; display: none; word-break: break-word;
-        }
-
-        /* APP PRINCIPAL */
-        #app-view { display: none; height: 100vh; flex-direction: column; }
-        header {
-            background: var(--panel); border-bottom: 1px solid var(--border); padding: 10px 20px;
-            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
-        }
-        .nav-tabs { display: flex; gap: 8px; }
-        .nav-btn {
-            padding: 8px 16px; background: var(--card); border: 1px solid var(--border); color: var(--muted);
-            border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s;
-        }
-        .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-        .controls-bar { display: flex; align-items: center; gap: 10px; }
-        .controls-bar select {
-            padding: 7px 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-            border-radius: 6px; font-size: 0.85rem;
-        }
-        .btn-logout {
-            padding: 7px 14px; background: #dc2626; color: #fff; border: none; border-radius: 6px;
-            cursor: pointer; font-size: 0.85rem; font-weight: bold;
-        }
-
-        .workspace { display: flex; flex: 1; overflow: hidden; }
-        
-        /* SIDEBAR LISTA */
-        .sidebar {
-            width: 340px; background: var(--panel); border-right: 1px solid var(--border);
-            display: flex; flex-direction: column;
-        }
-        .filters { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-        .filters select, .filters input {
-            width: 100%; padding: 8px 10px; background: var(--bg); color: var(--text);
-            border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;
-        }
-        .items-container { flex: 1; overflow-y: auto; padding: 8px; }
-        .media-item {
-            display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 6px;
-            cursor: pointer; transition: 0.15s; border-bottom: 1px solid rgba(255,255,255,0.03);
-        }
-        .media-item:hover { background: var(--card); }
-        .media-item.active { background: var(--primary); }
-        .media-item img {
-            width: 42px; height: 42px; object-fit: cover; border-radius: 4px; background: #000; flex-shrink: 0;
-        }
-        .media-info { overflow: hidden; }
-        .media-title { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .media-sub { font-size: 0.75rem; color: var(--muted); }
-        .media-item.active .media-sub { color: #e2e8f0; }
-
-        /* ÁREA DO PLAYER E SÉRIES */
-        .stage { flex: 1; display: flex; flex-direction: column; background: #000; overflow-y: auto; }
-        .video-wrapper { width: 100%; background: #000; position: relative; flex-shrink: 0; }
-        video { width: 100%; height: 65vh; max-height: 75vh; background: #000; display: block; }
-        .now-playing {
-            padding: 12px 20px; background: var(--panel); border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
-        }
-        .badge {
-            background: var(--card); padding: 4px 10px; border-radius: 4px; font-size: 0.8rem;
-            color: var(--primary); border: 1px solid var(--border);
-        }
-
-        /* PAINEL DE EPISÓDIOS (SÉRIES) */
-        #series-panel {
-            display: none; padding: 20px; background: var(--bg); flex: 1; overflow-y: auto;
-        }
-        .series-header { display: flex; gap: 15px; margin-bottom: 15px; align-items: center; flex-wrap: wrap; }
-        .season-select {
-            padding: 8px 14px; background: var(--card); color: var(--text); border: 1px solid var(--primary);
-            border-radius: 6px; font-size: 0.95rem; font-weight: bold;
-        }
-        .episodes-grid {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px;
-        }
-        .ep-card {
-            background: var(--card); padding: 12px; border-radius: 8px; border: 1px solid var(--border);
-            cursor: pointer; transition: 0.2s;
-        }
-        .ep-card:hover, .ep-card.active { border-color: var(--primary); background: #26354d; }
-        .ep-num { font-size: 0.8rem; color: var(--primary); font-weight: bold; margin-bottom: 4px; }
-        .ep-name { font-size: 0.9rem; line-height: 1.3; }
-
-        @media (max-width: 800px) {
-            .workspace { flex-direction: column; }
-            .sidebar { width: 100%; height: 45vh; order: 2; }
-            .stage { height: 55vh; order: 1; }
-            video { height: 35vh; }
-        }
+    <title>WebPlayer Pro</title>
+    <script src="https://jsdelivr.net"></script>
+    <script src="https://jsdelivr.net"></script>
+ <style>
+        :root { --bg:#0b0f19; --panel:#131b2e; --card:#1e293b; --primary:#3b82f6; --text:#f1f5f9; --muted:#94a3b8; --border:#283548; }
+        * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,sans-serif; }
+        body { background:var(--bg); color:var(--text); height:100vh; overflow:hidden; }
+        #login-view { display:flex; align-items:center; justify-content:center; height:100vh; padding:20px; }
+        .login-box { background:var(--panel); padding:28px; border-radius:12px; width:100%; max-width:400px; border:1px solid var(--border); }
+        .login-box h2 { text-align:center; margin-bottom:18px; color:var(--primary); }
+        .field { margin-bottom:12px; }
+        .field label { display:block; font-size:.85rem; color:var(--muted); margin-bottom:4px; }
+        .field input, .field select { width:100%; padding:10px; border-radius:6px; border:1px solid var(--border); background:var(--bg); color:var(--text); outline:none; }
+        .btn { width:100%; padding:12px; background:var(--primary); color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer; margin-top:6px; }
+        .btn:disabled { opacity:.6; cursor:not-allowed; }
+        .error-msg { margin-top:10px; padding:10px; background:rgba(239,68,68,.15); border:1px solid #ef4444; color:#fca5a5; border-radius:6px; font-size:.85rem; display:none; }
+        #app-view { display:none; height:100vh; flex-direction:column; }
+        header { background:var(--panel); border-bottom:1px solid var(--border); padding:10px 16px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+        .nav-tabs, .controls-bar { display:flex; align-items:center; gap:8px; }
+        .nav-btn { padding:8px 14px; background:var(--card); border:1px solid var(--border); color:var(--muted); border-radius:6px; cursor:pointer; font-weight:600; }
+        .nav-btn.active { background:var(--primary); color:#fff; border-color:var(--primary); }
+        .controls-bar select { padding:6px 10px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; }
+        .btn-logout { padding:7px 12px; background:#dc2626; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold; }
+        .workspace { display:flex; flex:1; overflow:hidden; }
+        .sidebar { width:330px; background:var(--panel); border-right:1px solid var(--border); display:flex; flex-direction:column; }
+        .filters { padding:10px; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:8px; }
+        .filters select, .filters input { width:100%; padding:8px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; }
+        .items-container { flex:1; overflow-y:auto; padding:8px; }
+        .media-item { display:flex; align-items:center; gap:10px; padding:8px; border-radius:6px; cursor:pointer; }
+        .media-item:hover { background:var(--card); }
+        .media-item.active { background:var(--primary); }
+        .media-item img { width:40px; height:40px; object-fit:cover; border-radius:4px; background:#000; flex-shrink:0; }
+        .media-info { overflow:hidden; }
+        .media-title { font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .media-sub { font-size:.75rem; color:var(--muted); }
+        .stage { flex:1; display:flex; flex-direction:column; background:#000; overflow-y:auto; }
+        video { width:100%; height:64vh; background:#000; display:block; flex-shrink:0; }
+        .now-playing { padding:12px 18px; background:var(--panel); border-top:1px solid var(--border); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+        .badge { background:var(--card); padding:4px 10px; border-radius:4px; font-size:.8rem; color:var(--primary); border:1px solid var(--border); }
+        #series-panel { display:none; padding:18px; background:var(--bg); flex:1; overflow-y:auto; }
+        .series-header { display:flex; gap:12px; margin-bottom:14px; align-items:center; flex-wrap:wrap; }
+        .season-select { padding:8px 12px; background:var(--card); color:var(--text); border:1px solid var(--primary); border-radius:6px; font-weight:bold; }
+        .episodes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+        .ep-card { background:var(--card); padding:10px; border-radius:8px; border:1px solid var(--border); cursor:pointer; }
+        .ep-card:hover, .ep-card.active { border-color:var(--primary); background:#26354d; }
+        .ep-num { font-size:.8rem; color:var(--primary); font-weight:bold; margin-bottom:4px; }
+        .ep-name { font-size:.88rem; }
+        @media (max-width:800px) { .workspace{flex-direction:column;} .sidebar{width:100%;height:45vh;order:2;} .stage{height:55vh;order:1;} video{height:35vh;} }
     </style>
 </head>
 <body>
 
-    <!-- TELA DE LOGIN -->
-    <div id="login-view">
-        <div class="login-box">
-            <h2>📺 Xtream WebPlayer Pro</h2>
-            <div class="field">
-                <label>DNS / URL do Servidor (com porta se houver)</label>
-                <input type="text" id="dns" placeholder="http://servidor.com:8080">
-            </div>
-            <div class="field">
-                <label>Usuário</label>
-                <input type="text" id="user" placeholder="Seu usuário">
-            </div>
-            <div class="field">
-                <label>Senha</label>
-                <input type="password" id="pass" placeholder="Sua senha">
-            </div>
-            <div class="field">
-                <label>Formato Padrão (Canais ao Vivo)</label>
-                <select id="default-format">
-                    <option value="ts">MPEG-TS (.ts)</option>
-                    <option value="m3u8">HLS (.m3u8)</option>
-                </select>
-            </div>
-            <div class="checkbox-row">
-                <input type="checkbox" id="use-proxy" checked>
-                <label for="use-proxy">Usar Proxy Netlify (Para servidor HTTP no Netlify HTTPS)</label>
-            </div>
-            <button type="button" class="btn" id="btn-login" onclick="login()">Conectar Servidor</button>
-            <div class="error-msg" id="login-error"></div>
-        </div>
+<div id="login-view">
+    <div class="login-box">
+        <h2>📺 WebPlayer Pro</h2>
+        <div class="field"><label>DNS / URL HTTPS do Servidor</label><input type="text" id="dns" placeholder="https://seu-dns.com"></div>
+        <div class="field"><label>Usuário</label><input type="text" id="user" placeholder="Seu usuário"></div>
+        <div class="field"><label>Senha</label><input type="password" id="pass" placeholder="Sua senha"></div>
+        <div class="field"><label>Formato Padrão (Canais)</label><select id="default-format"><option value="ts">MPEG-TS (.ts)</option><option value="m3u8">HLS (.m3u8)</option></select></div>
+        <button type="button" class="btn" id="btn-login" onclick="login()">Conectar</button>
+        <div class="error-msg" id="login-error"></div>
     </div>
+</div>
 
-    <!-- TELA DO PLAYER -->
-    <div id="app-view">
-        <header>
-            <div class="nav-tabs">
-                <button type="button" class="nav-btn active" onclick="switchCategoryType('live', this)">📡 Canais ao Vivo</button>
-                <button type="button" class="nav-btn" onclick="switchCategoryType('vod', this)">🎬 Filmes</button>
-                <button type="button" class="nav-btn" onclick="switchCategoryType('series', this)">🍿 Séries</button>
+<div id="app-view">
+    <header>
+        <div class="nav-tabs">
+            <button type="button" class="nav-btn active" onclick="switchCategoryType('live', this)">📡 Canais</button>
+            <button type="button" class="nav-btn" onclick="switchCategoryType('vod', this)">🎬 Filmes</button>
+            <button type="button" class="nav-btn" onclick="switchCategoryType('series', this)">🍿 Séries</button>
+        </div>
+        <div class="controls-bar">
+            <label style="font-size:.8rem;color:var(--muted);">Fluxo:</label>
+            <select id="stream-format" onchange="reloadCurrentLive()"><option value="ts">MPEG-TS (.ts)</option><option value="m3u8">HLS (.m3u8)</option></select>
+            <button type="button" class="btn-logout" onclick="logout()">Sair</button>
+        </div>
+    </header>
+    <div class="workspace">
+        <div class="sidebar">
+            <div class="filters">
+                <select id="category-select" onchange="renderFilteredList()"><option value="all">Todas as Categorias</option></select>
+                <input type="text" id="search-input" placeholder="🔍 Pesquisar..." onkeyup="renderFilteredList()">
             </div>
-            <div class="controls-bar">
-                <label style="font-size:0.8rem; color:var(--muted);">Fluxo Live:</label>
-                <select id="stream-format" onchange="reloadCurrentLive()">
-                    <option value="ts">MPEG-TS (.ts)</option>
-                    <option value="m3u8">HLS (.m3u8)</option>
-                </select>
-                <button type="button" class="btn-logout" onclick="logout()">Sair</button>
+            <div class="items-container" id="items-list"></div>
+        </div>
+        <div class="stage">
+            <video id="video-player" controls autoplay playsinline></video>
+            <div class="now-playing">
+                <strong id="playing-title">Selecione um canal, filme ou série</strong>
+                <span class="badge" id="stream-badge">Pronto</span>
             </div>
-        </header>
-
-        <div class="workspace">
-            <div class="sidebar">
-                <div class="filters">
-                    <select id="category-select" onchange="filterByCategory()">
-                        <option value="all">Todas as Categorias</option>
-                    </select>
-                    <input type="text" id="search-input" placeholder="🔍 Pesquisar título..." onkeyup="renderFilteredList()">
+            <div id="series-panel">
+                <div class="series-header">
+                    <h3 id="series-title">Série</h3>
+                    <select id="season-select" class="season-select" onchange="renderEpisodes()"></select>
                 </div>
-                <div class="items-container" id="items-list"></div>
-            </div>
-
-            <div class="stage">
-                <div class="video-wrapper">
-                    <video id="video-player" controls autoplay playsinline></video>
-                </div>
-                <div class="now-playing">
-                    <strong id="playing-title">Selecione um canal, filme ou série</strong>
-                    <span class="badge" id="stream-badge">Pronto</span>
-                </div>
-                <div id="series-panel">
-                    <div class="series-header">
-                        <h3 id="series-title">Série</h3>
-                        <select id="season-select" class="season-select" onchange="renderEpisodes()"></select>
-                    </div>
-                    <div class="episodes-grid" id="episodes-grid"></div>
-                </div>
+                <div class="episodes-grid" id="episodes-grid"></div>
             </div>
         </div>
     </div>
-
+</div>
 <script>
-let creds = { dns: '', user: '', pass: '', proxy: true };
+let creds = { dns: '', user: '', pass: '' };
 let currentTab = 'live';
 let cache = { live: { cats: [], items: [] }, vod: { cats: [], items: [] }, series: { cats: [], items: [] } };
-let currentSeriesData = null;
-let currentLiveItem = null;
-let hlsInstance = null;
-let mpegtsPlayer = null;
+let currentSeriesData = null, currentLiveItem = null, hlsInstance = null, mpegtsPlayer = null;
 
-function buildUrl(targetUrl) {
-    return creds.proxy ? `/api/proxy?url=${encodeURIComponent(targetUrl)}` : targetUrl;
-}
-
-async function fetchXtream(action, extraParams = '') {
-    const rawUrl = `${creds.dns}/player_api.php?username=${encodeURIComponent(creds.user)}&password=${encodeURIComponent(creds.pass)}&action=${action}${extraParams}`;
-    const res = await fetch(buildUrl(rawUrl));
-    if (!res.ok) throw new Error(`HTTP ${res.status} ao acessar ${action}`);
+async function fetchXtream(action, extra = '') {
+    const res = await fetch(`${creds.dns}/player_api.php?username=${encodeURIComponent(creds.user)}&password=${encodeURIComponent(creds.pass)}&action=${action}${extra}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
 }
 
@@ -249,32 +124,18 @@ async function login() {
     let dns = document.getElementById('dns').value.trim().replace(/\/+$/, '');
     const user = document.getElementById('user').value.trim();
     const pass = document.getElementById('pass').value.trim();
-    const proxy = document.getElementById('use-proxy').checked;
-    const defFormat = document.getElementById('default-format').value;
+    if (!dns || !user || !pass) { errBox.innerText = 'Preencha todos os campos.'; errBox.style.display = 'block'; return; }
+    if (!/^https?:\/\//i.test(dns)) dns = 'https://' + dns;
 
-    if (!dns || !user || !pass) {
-        errBox.innerText = 'Preencha DNS, Usuário e Senha.';
-        errBox.style.display = 'block';
-        return;
-    }
-    if (!dns.startsWith('http://') && !dns.startsWith('https://')) dns = 'http://' + dns;
-
-    creds = { dns, user, pass, proxy };
-    document.getElementById('stream-format').value = defFormat;
-    btn.disabled = true;
-    btn.innerText = 'Autenticando...';
+    creds = { dns, user, pass };
+    document.getElementById('stream-format').value = document.getElementById('default-format').value;
+    btn.disabled = true; btn.innerText = 'Conectando...';
 
     try {
-        const authUrl = `${creds.dns}/player_api.php?username=${encodeURIComponent(creds.user)}&password=${encodeURIComponent(creds.pass)}`;
-        const res = await fetch(buildUrl(authUrl));
-        if (!res.ok) {
-            const txt = await res.text();
-            throw new Error(`Falha (Status ${res.status}): ${txt.slice(0, 120)}`);
-        }
-        const authData = await res.json();
-        if (!authData.user_info || Number(authData.user_info.auth) !== 1) {
-            throw new Error('Usuário ou senha inválidos.');
-        }
+        const res = await fetch(`${creds.dns}/player_api.php?username=${encodeURIComponent(creds.user)}&password=${encodeURIComponent(creds.pass)}`);
+        if (!res.ok) throw new Error(`Status ${res.status}`);
+        const data = await res.json();
+        if (!data.user_info || Number(data.user_info.auth) !== 1) throw new Error('Usuário ou senha inválidos.');
 
         document.getElementById('login-view').style.display = 'none';
         document.getElementById('app-view').style.display = 'flex';
@@ -283,8 +144,7 @@ async function login() {
         errBox.innerText = `Erro: ${e.message}`;
         errBox.style.display = 'block';
     } finally {
-        btn.disabled = false;
-        btn.innerText = 'Conectar Servidor';
+        btn.disabled = false; btn.innerText = 'Conectar';
     }
 }
 
@@ -300,47 +160,42 @@ async function switchCategoryType(type, btnEl) {
 async function loadTabData(type) {
     const listEl = document.getElementById('items-list');
     const catSelect = document.getElementById('category-select');
-    listEl.innerHTML = '<div style="padding:15px;color:#94a3b8;">Carregando lista...</div>';
+    listEl.innerHTML = '<div style="padding:15px;color:#94a3b8;">Carregando...</div>';
 
     try {
-        if (cache[type].items.length === 0) {
-            const catAction = type === 'live' ? 'get_live_categories' : type === 'vod' ? 'get_vod_categories' : 'get_series_categories';
-            const itemAction = type === 'live' ? 'get_live_streams' : type === 'vod' ? 'get_vod_streams' : 'get_series';
-            const [cats, items] = await Promise.all([fetchXtream(catAction), fetchXtream(itemAction)]);
+        if (!cache[type].items.length) {
+            const catAct = type === 'live' ? 'get_live_categories' : type === 'vod' ? 'get_vod_categories' : 'get_series_categories';
+            const itemAct = type === 'live' ? 'get_live_streams' : type === 'vod' ? 'get_vod_streams' : 'get_series';
+            const [cats, items] = await Promise.all([fetchXtream(catAct), fetchXtream(itemAct)]);
             cache[type].cats = Array.isArray(cats) ? cats : [];
             cache[type].items = Array.isArray(items) ? items : [];
         }
-
         catSelect.innerHTML = `<option value="all">Todas (${cache[type].items.length})</option>`;
         cache[type].cats.forEach(c => {
             const opt = document.createElement('option');
-            opt.value = c.category_id;
-            opt.innerText = c.category_name;
+            opt.value = c.category_id; opt.innerText = c.category_name;
             catSelect.appendChild(opt);
         });
         renderFilteredList();
     } catch (e) {
-        listEl.innerHTML = `<div style="padding:20px;color:#fca5a5;">Erro: ${e.message}</div>`;
+        listEl.innerHTML = `<div style="padding:15px;color:#fca5a5;">Erro: ${e.message}</div>`;
     }
 }
-
-function filterByCategory() { renderFilteredList(); }
 
 function renderFilteredList() {
     const listEl = document.getElementById('items-list');
     const catId = document.getElementById('category-select').value;
-    const query = document.getElementById('search-input').value.toLowerCase();
+    const q = document.getElementById('search-input').value.toLowerCase();
 
     let filtered = cache[currentTab].items;
     if (catId !== 'all') filtered = filtered.filter(i => String(i.category_id) === String(catId));
-    if (query) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(query));
+    if (q) filtered = filtered.filter(i => (i.name || '').toLowerCase().includes(q));
 
     listEl.innerHTML = '';
     filtered.slice(0, 250).forEach(item => {
         const div = document.createElement('div');
         div.className = 'media-item';
-        const img = item.stream_icon || item.cover || '';
-        div.innerHTML = `<img src="${img}" onerror="this.style.display='none'"><div class="media-info"><div class="media-title">${item.name}</div><div class="media-sub">${currentTab === 'live' ? 'Ao Vivo' : currentTab === 'vod' ? (item.container_extension || 'Filme').toUpperCase() : 'Série'}</div></div>`;
+        div.innerHTML = `<img src="${item.stream_icon || item.cover || ''}" onerror="this.style.display='none'"><div class="media-info"><div class="media-title">${item.name}</div><div class="media-sub">${currentTab === 'live' ? 'Ao Vivo' : currentTab === 'vod' ? (item.container_extension || 'Filme').toUpperCase() : 'Série'}</div></div>`;
         div.onclick = () => handleItemClick(item, div);
         listEl.appendChild(div);
     });
@@ -350,52 +205,39 @@ async function handleItemClick(item, el) {
     document.querySelectorAll('.media-item').forEach(i => i.classList.remove('active'));
     el.classList.add('active');
 
-    if (currentTab === 'live') {
-        currentLiveItem = item;
-        playLive(item);
-    } else if (currentTab === 'vod') {
+    if (currentTab === 'live') { currentLiveItem = item; playLive(item); }
+    else if (currentTab === 'vod') {
         const ext = item.container_extension || 'mp4';
-        playStream(buildUrl(`${creds.dns}/movie/${creds.user}/${creds.pass}/${item.stream_id}.${ext}`), ext, item.name);
-    } else if (currentTab === 'series') {
-        await loadSeriesDetails(item);
-    }
+        playStream(`${creds.dns}/movie/${creds.user}/${creds.pass}/${item.stream_id}.${ext}`, ext, item.name);
+    } else if (currentTab === 'series') { await loadSeriesDetails(item); }
 }
 
 function playLive(item) {
     const fmt = document.getElementById('stream-format').value;
-    playStream(buildUrl(`${creds.dns}/live/${creds.user}/${creds.pass}/${item.stream_id}.${fmt}`), fmt, item.name);
+    playStream(`${creds.dns}/live/${creds.user}/${creds.pass}/${item.stream_id}.${fmt}`, fmt, item.name);
 }
 
-function reloadCurrentLive() {
-    if (currentTab === 'live' && currentLiveItem) playLive(currentLiveItem);
-}
+function reloadCurrentLive() { if (currentTab === 'live' && currentLiveItem) playLive(currentLiveItem); }
 
 async function loadSeriesDetails(seriesItem) {
     const panel = document.getElementById('series-panel');
-    const titleEl = document.getElementById('series-title');
     const seasonSelect = document.getElementById('season-select');
     const epGrid = document.getElementById('episodes-grid');
-
     panel.style.display = 'block';
-    titleEl.innerText = seriesItem.name;
+    document.getElementById('series-title').innerText = seriesItem.name;
     seasonSelect.innerHTML = '<option>Carregando...</option>';
     epGrid.innerHTML = '';
 
     try {
         const data = await fetchXtream('get_series_info', `&series_id=${seriesItem.series_id}`);
         currentSeriesData = data;
-        const episodesObj = data.episodes || {};
-        const seasons = Object.keys(episodesObj);
-
-        if (seasons.length === 0) {
-            seasonSelect.innerHTML = '<option>Nenhum episódio</option>';
-            return;
-        }
+        const eps = data.episodes || {};
+        const seasons = Object.keys(eps);
+        if (!seasons.length) { seasonSelect.innerHTML = '<option>Sem episódios</option>'; return; }
         seasonSelect.innerHTML = '';
         seasons.forEach(s => {
             const opt = document.createElement('option');
-            opt.value = s;
-            opt.innerText = `Temporada ${s} (${episodesObj[s].length} eps)`;
+            opt.value = s; opt.innerText = `Temporada ${s} (${eps[s].length} eps)`;
             seasonSelect.appendChild(opt);
         });
         renderEpisodes();
@@ -405,12 +247,10 @@ async function loadSeriesDetails(seriesItem) {
 }
 
 function renderEpisodes() {
-    const seasonNum = document.getElementById('season-select').value;
+    const sNum = document.getElementById('season-select').value;
     const epGrid = document.getElementById('episodes-grid');
     epGrid.innerHTML = '';
-
-    if (!currentSeriesData?.episodes?.[seasonNum]) return;
-    currentSeriesData.episodes[seasonNum].forEach(ep => {
+    (currentSeriesData?.episodes?.[sNum] || []).forEach(ep => {
         const card = document.createElement('div');
         card.className = 'ep-card';
         card.innerHTML = `<div class="ep-num">Episódio ${ep.episode_num}</div><div class="ep-name">${ep.title || 'Episódio ' + ep.episode_num}</div>`;
@@ -418,7 +258,7 @@ function renderEpisodes() {
             document.querySelectorAll('.ep-card').forEach(c => c.classList.remove('active'));
             card.classList.add('active');
             const ext = ep.container_extension || 'mp4';
-            playStream(buildUrl(`${creds.dns}/series/${creds.user}/${creds.pass}/${ep.id}.${ext}`), ext, `${currentSeriesData.info?.name || 'Série'} - T${seasonNum}:E${ep.episode_num}`);
+            playStream(`${creds.dns}/series/${creds.user}/${creds.pass}/${ep.id}.${ext}`, ext, `${currentSeriesData.info?.name || 'Série'} - T${sNum}:E${ep.episode_num}`);
         };
         epGrid.appendChild(card);
     });
@@ -426,36 +266,28 @@ function renderEpisodes() {
 
 function destroyPlayers() {
     if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; }
-    if (mpegtsPlayer) {
-        mpegtsPlayer.pause(); mpegtsPlayer.unload(); mpegtsPlayer.detachMediaElement(); mpegtsPlayer.destroy();
-                mpegtsPlayer = null;
-    }
+    if (mpegtsPlayer) { mpegtsPlayer.pause(); mpegtsPlayer.unload(); mpegtsPlayer.detachMediaElement(); mpegtsPlayer.destroy(); mpegtsPlayer = null; }
 }
 
 function playStream(url, format, title) {
     const video = document.getElementById('video-player');
     document.getElementById('playing-title').innerText = title;
     document.getElementById('stream-badge').innerText = `Formato: ${format.toUpperCase()}`;
-
     destroyPlayers();
-    video.removeAttribute('src');
-    video.load();
+    video.removeAttribute('src'); video.load();
 
     if (format === 'ts' && typeof mpegts !== 'undefined' && mpegts.getFeatureList().mseLivePlayback) {
-        mpegtsPlayer = mpegts.createPlayer({ type: 'mpegts', isLive: true, url: url });
-        mpegtsPlayer.attachMediaElement(video);
-        mpegtsPlayer.load();
-        mpegtsPlayer.play().catch(() => {});
+        mpegtsPlayer = mpegts.createPlayer({ type: 'mpegts', isLive: true, url });
+        mpegtsPlayer.attachMediaElement(video); mpegtsPlayer.load(); mpegtsPlayer.play().catch(() => {});
     } else if (format === 'm3u8' && typeof Hls !== 'undefined' && Hls.isSupported()) {
-        hlsInstance = new Hls();
-        hlsInstance.loadSource(url);
-        hlsInstance.attachMedia(video);
+        hlsInstance = new Hls(); hlsInstance.loadSource(url); hlsInstance.attachMedia(video);
         hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
     } else {
-        video.src = url;
-        video.play().catch(() => {});
+        video.src = url; video.play().catch(() => {});
     }
 }
+
+window.addEventListener('beforeunload', destroyPlayers);
 
 function logout() {
     destroyPlayers();
