@@ -235,10 +235,25 @@ function playVideo(url, type, title) {
     video.removeAttribute('src'); video.load();
 
     if (type === 'hls' && typeof Hls !== 'undefined' && Hls.isSupported()) {
+        // Se o link for HTTP puro ou jmp2.uk (sem CORS), já inicia via Edge Function
+        const needsProxy = url.startsWith('http://') || url.includes('jmp2.uk');
+        const finalUrl = needsProxy ? `/api/stream?url=${encodeURIComponent(url)}` : url;
+
         hls = new Hls();
-        hls.loadSource(url);
+        hls.loadSource(finalUrl);
         hls.attachMedia(video);
         hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+
+        // Fallback automático: se falhar por CORS, tenta via proxy
+        hls.on(Hls.Events.ERROR, (event, data) => {
+            if (data.fatal && !finalUrl.startsWith('/api/stream')) {
+                hls.destroy();
+                hls = new Hls();
+                hls.loadSource(`/api/stream?url=${encodeURIComponent(url)}`);
+                hls.attachMedia(video);
+                hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+            }
+        });
     } else {
         video.src = url;
         video.play().catch(() => {});
