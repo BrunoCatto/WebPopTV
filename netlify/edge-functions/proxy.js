@@ -8,8 +8,9 @@ export default async (request) => {
 
   try {
     const response = await fetch(target, {
+      redirect: "follow",
       headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+        "User-Agent": "VLC/3.0.18 LibVLC/3.0.18"
       }
     });
 
@@ -24,7 +25,7 @@ export default async (request) => {
       headers: newHeaders
     });
   } catch (err) {
-    return new Response("Erro ao conectar no servidor IPTV: " + err.message, { status: 502 });
+    return new Response("Erro Proxy: " + err.message, { status: 502 });
   }
 };
 
