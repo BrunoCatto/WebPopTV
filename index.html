@@ -446,6 +446,29 @@ function playVideo(url, type, title) {
     }
 }
 
+const PIX_KEY = 'd8a6f2eb-9ee1-4c74-b9ca-020d273979f5';
+
+function openDonateModal() {
+    document.getElementById('pix-key-text').innerText = PIX_KEY;
+    document.getElementById('donate-modal').style.display = 'flex';
+}
+
+function closeDonateModal() {
+    document.getElementById('donate-modal').style.display = 'none';
+}
+
+function copyPixKey() {
+    navigator.clipboard.writeText(PIX_KEY).then(() => {
+        const btn = document.getElementById('btn-copy-pix');
+        btn.innerText = '✅ Chave Pix Copiada! Obrigado pelo apoio!';
+        btn.style.background = '#fbbf24';
+        setTimeout(() => {
+            btn.innerText = '📋 Copiar Chave Pix';
+            btn.style.background = '';
+        }, 3500);
+    });
+}
+
 init();
 </script>
 </body>
