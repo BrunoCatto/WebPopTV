@@ -9,14 +9,24 @@ export default async (request) => {
     headers.set("Access-Control-Allow-Origin", "*");
     headers.delete("Content-Security-Policy");
 
-    // Se for playlist .m3u8, reescreve links internos relativos/http para passarem pelo proxy
     const contentType = headers.get("content-type") || "";
     if (target.includes(".m3u8") || contentType.includes("mpegurl")) {
       const text = await res.text();
       const baseUrl = new URL(res.url);
+
       const rewritten = text.split("\n").map(line => {
         const trimmed = line.trim();
-        if (!trimmed || trimmed.startsWith("#")) return line;
+        if (!trimmed) return line;
+
+        // Reescreve atributos URI="..." dentro de tags como #EXT-X-MEDIA (áudio separado)
+        if (trimmed.startsWith("#")) {
+          return line.replace(/URI="([^"]+)"/g, (match, uri) => {
+            const absUri = new URL(uri, baseUrl).href;
+            return `URI="/api/stream?url=${encodeURIComponent(absUri)}"`;
+          });
+        }
+
+        // Reescreve linhas normais de segmentos (.ts / .aac) ou sub-playlists (.m3u8)
         const absUrl = new URL(trimmed, baseUrl).href;
         return `/api/stream?url=${encodeURIComponent(absUrl)}`;
       }).join("\n");
