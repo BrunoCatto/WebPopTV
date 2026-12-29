@@ -11,28 +11,34 @@
     </script>
     <style>
         :root { --bg:#090d16; --panel:#111827; --card:#1f2937; --primary:#10b981; --text:#f3f4f6; --muted:#9ca3af; --border:#374151; }
-        * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; scrollbar-width:thin; scrollbar-color:#374151 #090d16; }
-        ::-webkit-scrollbar { width:7px; height:7px; }
+        * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; scrollbar-width:thin; scrollbar-color:#10b981 #090d16; }
+        ::-webkit-scrollbar { width:8px; height:8px; }
         ::-webkit-scrollbar-track { background:#090d16; }
-        ::-webkit-scrollbar-thumb { background:#374151; border-radius:4px; }
+        ::-webkit-scrollbar-thumb { background:#374151; border-radius:4px; border:1px solid #090d16; }
         ::-webkit-scrollbar-thumb:hover { background:var(--primary); }
 
         body { background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; overflow:hidden; }
-        header { background:var(--panel); border-bottom:1px solid var(--border); padding:12px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; flex-shrink:0; }
-        .brand { font-weight:bold; font-size:1.15rem; color:var(--primary); }
+        header { background:var(--panel); border-bottom:1px solid var(--border); padding:10px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; flex-shrink:0; }
+        
+        /* LOGO PERSONALIZADA */
+        .brand { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.2rem; color:var(--text); letter-spacing:-0.5px; }
+        .brand span { color:var(--primary); }
+        .logo-icon { width:34px; height:34px; background:linear-gradient(135deg, #10b981, #059669); border-radius:8px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(16,185,129,0.3); flex-shrink:0; }
+
         .nav-tabs { display:flex; gap:8px; flex-wrap:wrap; }
         .nav-btn { padding:8px 16px; background:var(--card); border:1px solid var(--border); color:var(--muted); border-radius:6px; cursor:pointer; font-weight:600; transition:.2s; }
+        .nav-btn:hover { color:var(--text); }
         .nav-btn.active { background:var(--primary); color:#000; border-color:var(--primary); }
 
-        .workspace { display:flex; flex:1; overflow:hidden; }
+        .workspace { display:flex; flex:1; overflow:hidden; min-height:0; }
         
-        /* COLUNA 1: LISTA DE CANAIS / FILMES / SÉRIES */
-        .sidebar { width:310px; background:var(--panel); border-right:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0; }
-        .filter-box { padding:12px; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:8px; background:rgba(0,0,0,0.2); }
+        /* COLUNA 1: LISTA */
+        .sidebar { width:310px; background:var(--panel); border-right:1px solid var(--border); display:flex; flex-direction:column; flex-shrink:0; min-height:0; }
+        .filter-box { padding:12px; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:8px; background:rgba(0,0,0,0.2); flex-shrink:0; }
         .filter-box select, .filter-box input { width:100%; padding:9px 11px; background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:6px; outline:none; font-size:.9rem; }
         .count-bar { font-size:.75rem; color:var(--muted); display:flex; justify-content:space-between; }
 
-        .items-list { flex:1; overflow-y:auto; padding:8px; scroll-behavior:smooth; }
+        .items-list { flex:1; overflow-y:auto; padding:8px; min-height:0; }
         .item-card { display:flex; align-items:center; gap:10px; padding:9px; border-radius:8px; cursor:pointer; border:1px solid transparent; margin-bottom:4px; }
         .item-card:hover { background:var(--card); border-color:var(--border); }
         .item-card.active { background:var(--primary); color:#000; }
@@ -41,23 +47,23 @@
         .item-title { font-size:.88rem; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         .item-sub { font-size:.73rem; opacity:.8; margin-top:2px; }
 
-        /* COLUNA 2: VÍDEO EM TELA CHEIA NA ÁREA CENTRAL */
-        .stage { flex:1; display:flex; flex-direction:column; background:#000; overflow:hidden; min-width:0; }
-        video { width:100%; flex:1; height:100%; background:#000; display:block; }
+        /* COLUNA 2: VÍDEO */
+        .stage { flex:1; display:flex; flex-direction:column; background:#000; overflow:hidden; min-width:0; min-height:0; }
+        video { width:100%; flex:1; height:100%; background:#000; display:block; min-height:0; }
         .player-bar { padding:12px 18px; background:var(--panel); border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; flex-shrink:0; }
         .badge { background:var(--card); padding:4px 10px; border-radius:4px; font-size:.8rem; color:var(--primary); border:1px solid var(--border); font-weight:600; }
 
-        /* COLUNA 3: BARRA VERTICAL DE EPISÓDIOS AO LADO DO PLAYER */
+        /* COLUNA 3: EPISÓDIOS COM BARRA DE ROLAGEM VERTICAL FORÇADA */
         #episodes-box {
-            display:none; width:290px; background:var(--panel); border-left:1px solid var(--border);
-            flex-direction:column; flex-shrink:0; overflow:hidden;
+            display:none; width:300px; background:var(--panel); border-left:1px solid var(--border);
+            flex-direction:column; flex-shrink:0; height:100%; min-height:0; overflow:hidden;
         }
         #series-heading {
-            font-size:.95rem; color:var(--primary); padding:14px 16px; background:rgba(0,0,0,0.25);
-            border-bottom:1px solid var(--border); flex-shrink:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+            font-size:.92rem; color:var(--primary); padding:13px 15px; background:rgba(0,0,0,0.3);
+            border-bottom:1px solid var(--border); flex-shrink:0; display:flex; justify-content:space-between; align-items:center;
         }
         .ep-grid {
-            flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:8px; scroll-behavior:smooth;
+            flex:1; height:100%; overflow-y:scroll; padding:10px; display:flex; flex-direction:column; gap:8px; min-height:0;
         }
         .ep-btn {
             background:var(--card); padding:10px 12px; border-radius:8px; border:1px solid var(--border);
@@ -67,20 +73,29 @@
 
         @media (max-width:950px) {
             .workspace { flex-direction:column; }
-            .stage { height:45vh; order:1; flex:none; }
+            .stage { height:42vh; order:1; flex:none; }
             .sidebar { width:100%; flex:1; order:2; border-right:none; border-top:1px solid var(--border); }
-            #episodes-box { width:100%; height:28vh; order:3; border-left:none; border-top:1px solid var(--border); }
+            #episodes-box { width:100%; height:30vh; order:3; border-left:none; border-top:1px solid var(--border); }
         }
     </style>
 </head>
 <body>
 
 <header>
-    <div class="brand">📺 CineTV Aberta</div>
+    <div class="brand">
+        <div class="logo-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect>
+                <polyline points="17 2 12 7 7 2"></polyline>
+                <polygon points="10 11 16 14.5 10 18 10 11" fill="#000"></polygon>
+            </svg>
+        </div>
+        <div>CineTV<span>Aberta</span></div>
+    </div>
     <div class="nav-tabs">
         <button type="button" class="nav-btn active" onclick="switchTab('tv', this)">📡 TV ao Vivo</button>
         <button type="button" class="nav-btn" onclick="switchTab('movies', this)">🎬 Filmes</button>
-        <button type="button" class="nav-btn" onclick="switchTab('series', this)">🍿 Séries & Desenhos</button>
+        <button type="button" class="nav-btn" onclick="switchTab('series', this)">🍿 Séries & Animes</button>
     </div>
 </header>
 
@@ -108,7 +123,10 @@
     </div>
 
     <div id="episodes-box">
-        <h3 id="series-heading">Episódios Disponíveis</h3>
+        <div id="series-heading">
+            <span id="series-title-text" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Episódios</span>
+            <span id="ep-total-badge" style="font-size:.75rem;background:#1f2937;padding:2px 7px;border-radius:4px;color:#fff;margin-left:6px;">0</span>
+        </div>
         <div class="ep-grid" id="ep-grid"></div>
     </div>
 </div>
@@ -129,33 +147,30 @@ const catDictionary = {
 };
 
 const publicSeries = [
-    // ANIMES CLÁSSICOS
+    // ANIMES CLÁSSICOS (Coleções completas com dezenas de episódios)
     { id: 'astro-boy-1963', title: 'Astro Boy (1963)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/astro-boy-1963' },
-    { id: 'speed-racer-english-dub', title: 'Speed Racer (Clássico)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/speed-racer-english-dub' },
-    { id: 'kimba-the-white-lion-1965', title: 'Kimba, o Leão Branco (1965)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/kimba-the-white-lion-1965' },
-    { id: 'gigantor-1964', title: 'Gigantor / Tetsujin 28 (1964)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/gigantor-1964' },
-    { id: 'princess-knight-ribbon-no-kishi', title: 'A Princesa e o Cavaleiro', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/princess-knight-ribbon-no-kishi' },
-    { id: 'marine-boy-1969', title: 'Marine Boy (1969)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/marine-boy-1969' },
+    { id: 'speed-racer-english-dub', title: 'Speed Racer (Série Completa)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/speed-racer-english-dub' },
+    { id: 'kimba-the-white-lion-1965', title: 'Kimba, o Leão Branco (52 Eps)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/kimba-the-white-lion-1965' },
+    { id: 'gigantor-1964', title: 'Gigantor / Tetsujin 28', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/gigantor-1964' },
+    { id: 'star-blazers-space-battleship-yamato', title: 'Patrulha Estelar (Yamato)', category: 'Animes Clássicos', thumb: ARCHIVE + '/services/img/star-blazers-space-battleship-yamato' },
 
-    // DESENHOS CLÁSSICOS
-    { id: 'Popeye_the_Sailor_Man', title: 'Popeye (Clássicos)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/Popeye_the_Sailor_Man' },
-    { id: 'superman_1941', title: 'Superman (Animação 1941)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/superman_1941' },
-    { id: 'betty_boop_collection', title: 'Betty Boop (Coleção)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/betty_boop_collection' },
-    { id: 'Woody_Woodpecker_Cartoons', title: 'Pica-Pau (Clássicos)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/Woody_Woodpecker_Cartoons' },
-    { id: 'looney_tunes_collection', title: 'Looney Tunes (Clássicos)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/looney_tunes_collection' },
-    { id: 'tom_and_jerry_classic', title: 'Tom & Jerry (Clássicos)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/tom_and_jerry_classic' },
-    { id: 'felix_the_cat_cartoons', title: 'Gato Félix (Clássicos)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/felix_the_cat_cartoons' },
+    // DESENHOS CLÁSSICOS (Coleções extensas)
+    { id: 'Popeye_the_Sailor_Man', title: 'Popeye (Coleção Completa)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/Popeye_the_Sailor_Man' },
+    { id: 'superman_1941', title: 'Superman Fleischer (Todos os Eps)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/superman_1941' },
+    { id: 'Woody_Woodpecker_Cartoons', title: 'Pica-Pau Clássico (Coleção)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/Woody_Woodpecker_Cartoons' },
+    { id: 'classic-cartoons-collection', title: 'Clássicos da Animação (100+ Eps)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/classic-cartoons-collection' },
+    { id: 'felix_the_cat_cartoons', title: 'Gato Félix (Coleção)', category: 'Desenhos Clássicos', thumb: ARCHIVE + '/services/img/felix_the_cat_cartoons' },
 
-    // SÉRIES CLÁSSICAS
-    { id: 'Sherlock_Holmes_1954', title: 'Sherlock Holmes (1954)', category: 'Séries Policiais', thumb: ARCHIVE + '/services/img/Sherlock_Holmes_1954' },
-    { id: 'Dragnet_TV_Series', title: 'Dragnet (Série Policial)', category: 'Séries Policiais', thumb: ARCHIVE + '/services/img/Dragnet_TV_Series' },
-    { id: 'The_Beverly_Hillbillies', title: 'A Família Buscapé', category: 'Séries de Comédia', thumb: ARCHIVE + '/services/img/The_Beverly_Hillbillies' },
-    { id: 'The_Lucy_Show', title: 'The Lucy Show (Comédia)', category: 'Séries de Comédia', thumb: ARCHIVE + '/services/img/The_Lucy_Show' },
-    { id: 'Bonanza_TV_Series', title: 'Bonanza (Faroeste)', category: 'Séries de Faroeste', thumb: ARCHIVE + '/services/img/Bonanza_TV_Series' },
-    { id: 'The_Lone_Ranger_TV', title: 'O Cavaleiro Solitário', category: 'Séries de Faroeste', thumb: ARCHIVE + '/services/img/The_Lone_Ranger_TV' },
-    { id: 'The_Twilight_Zone_1959', title: 'Além da Imaginação (1959)', category: 'Ficção & Suspense', thumb: ARCHIVE + '/services/img/The_Twilight_Zone_1959' }
+    // SÉRIES CLÁSSICAS (Temporadas completas)
+    { id: 'Sherlock_Holmes_1954', title: 'Sherlock Holmes (39 Episódios)', category: 'Séries Policiais', thumb: ARCHIVE + '/services/img/Sherlock_Holmes_1954' },
+    { id: 'Dragnet_TV_Series', title: 'Dragnet (75+ Episódios)', category: 'Séries Policiais', thumb: ARCHIVE + '/services/img/Dragnet_TV_Series' },
+    { id: 'The_Beverly_Hillbillies', title: 'A Família Buscapé (50+ Eps)', category: 'Séries de Comédia', thumb: ARCHIVE + '/services/img/The_Beverly_Hillbillies' },
+    { id: 'The_Lucy_Show', title: 'The Lucy Show (30+ Eps)', category: 'Séries de Comédia', thumb: ARCHIVE + '/services/img/The_Lucy_Show' },
+    { id: 'Bonanza_TV_Series', title: 'Bonanza (Temporadas Clássicas)', category: 'Séries de Faroeste', thumb: ARCHIVE + '/services/img/Bonanza_TV_Series' },
+    { id: 'The_Lone_Ranger_TV', title: 'O Cavaleiro Solitário (40+ Eps)', category: 'Séries de Faroeste', thumb: ARCHIVE + '/services/img/The_Lone_Ranger_TV' },
+    { id: 'Flash_Gordon_1936_Serial', title: 'Flash Gordon (Seriado Completo)', category: 'Ficção & Aventura', thumb: ARCHIVE + '/services/img/Flash_Gordon_1936_Serial' },
+    { id: 'One_Step_Beyond_TV', title: 'One Step Beyond (Suspense)', category: 'Ficção & Aventura', thumb: ARCHIVE + '/services/img/One_Step_Beyond_TV' }
 ];
-
 
 async function init() { await loadTV(); }
 
