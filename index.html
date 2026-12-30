@@ -465,13 +465,6 @@ async function loadSeries(append = false) {
         if (!append) list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao buscar séries.</div>';
     }
 }
-        const base = append ? dataCache.series : [];
-        const seen = new Set();
-        dataCache.series = [...base, ...resGroups.flat()].filter(s => !seen.has(s.id) && seen.add(s.id));
-    } catch (e) {
-        if (!append) list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao buscar séries.</div>';
-    }
-}
 
 async function handleLoadMore(btn) {
     btn.disabled = true;
