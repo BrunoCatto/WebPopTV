@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CineTV Aberta - TV, Filmes e Séries Grátis</title>
-<script src="https://cloudflare.com"></script>
+<script id="hls-lib"></script>
 <script>
-  document.getElementById('hls-lib').src = 'https://' + 'https://cloudflare.com';
+  document.getElementById('hls-lib').src = 'https://' + 'cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js';
 </script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
@@ -710,13 +710,6 @@ function playInWeb(url, type, title) {
         video.play().catch(() => {});
     }
 }
-        });
-    } else {
-        video.src = finalUrl;
-        video.onerror = setOffline;
-        video.play().catch(() => {});
-    }
-}
 
 function setupRemoteControl() {
     document.addEventListener('keydown', (e) => {
@@ -782,11 +775,12 @@ function copyPixKey() {
         setTimeout(() => { btn.innerText = '📋 Copiar Chave Pix'; btn.style.background = ''; }, 3500);
     });
 }
+
 function reloadApp() {
-    const cleanUrl = window.location.pathname + '?v=' + Date.now();
-    window.location.replace(cleanUrl);
+    window.location.replace(window.location.pathname + '?v=' + Date.now());
 }
-  document.querySelectorAll('.tg-contact-link').forEach(link => {
+
+document.querySelectorAll('.tg-contact-link').forEach(link => {
     link.href = 'https://' + 't.me/' + 'BrunoCatto';
 });
 
