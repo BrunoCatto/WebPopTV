@@ -679,6 +679,47 @@ function renderList() {
 
     const filtered = getActiveItems().filter(i => {
         const groupVal = isSpecial ? (MEDIA_TYPE_LABELS[i.mediaType] || 'Geral') : (i.category || 'Geral');
+        return (selectedCat === 'all' || groupVal === selectedCat) && i.title.toLowerCase().includes(q);
+    });
+
+    document.getElementById('cat-label').innerText = selectedCat === 'all' ? 'Todos' : selectedCat;
+    document.getElementById('items-count').innerText = `${filtered.length} itens`;
+    list.innerHTML = '';
+
+    if (!filtered.length) {
+        const emptyMsg = currentTab === 'favorites'
+            ? 'Nenhum favorito salvo ainda. Clique na estrela ☆ ao lado de qualquer canal, filme ou série!'
+            : currentTab === 'history'
+            ? 'Seu histórico está vazio. Os canais, filmes e séries que você assistir aparecerão aqui.'
+            : 'Nenhum item encontrado.';
+        list.innerHTML = `<div style="padding:18px;color:#9ca3af;font-size:.86rem;line-height:1.5;text-align:center;">${emptyMsg}</div>`;
+        return;
+    }
+
+    filtered.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.tabIndex = 0;
+
+        const fav = isFavorite(item);
+        const kindBadge = isSpecial ? `<span class="type-pill">${MEDIA_TYPE_LABELS[item.mediaType] || ''}</span>` : '';
+        const epTag = (currentTab === 'history' && item.epIndex !== null && item.epIndex !== undefined)
+            ? ` • Ep. ${item.epIndex + 1}` : '';
+
+        div.innerHTML = `
+            <img src="${item.thumb}" onerror="this.style.display='none'">
+            <div class="item-info">
+                <div class="item-title">${item.title}</div>
+                <div class="item-sub">${kindBadge}<span>${item.category}${epTag}</span></div>
+            </div>
+            <button type="button" class="fav-btn ${fav ? 'is-fav' : ''}" title="${fav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}">${fav ? '★' : '☆'}</button>
+        `;
+
+        div.querySelector('.fav-btn').onclick = (e) => toggleFavorite(item, e);
+        div.onclick = () => selectItem(item, div);
+        list.appendChild(div);
+    });
+}
 function showOverlay(mode, title = '') {
     const ov = document.getElementById('player-overlay');
     if (!ov) return;
