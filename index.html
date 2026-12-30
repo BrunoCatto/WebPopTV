@@ -355,11 +355,13 @@ async function loadMovies(append = false) {
         pageState.movies++;
     }
     const pg = pageState.movies;
-            const queries = [
-        { q: 'year:[2022 TO 2026] AND format:(MPEG4 OR h.264) AND NOT subject:("adult" OR "erotic" OR "xxx") AND mediatype:(movies)', cat: '🎬 Produções Recentes (2022–2026)', rows: 80 },
-        { q: 'collection:(feature_films) AND format:(MPEG4 OR h.264) AND NOT subject:("adult" OR "erotic" OR "xxx") AND mediatype:(movies)', cat: null, rows: 80 },
-        { q: '(subject:"Brazil" OR subject:"Portuguese" OR language:"Portuguese") AND format:(MPEG4 OR h.264) AND mediatype:(movies)', cat: 'Acervo Brasil & Português', rows: 60 },
-        { q: 'subject:("documentary" OR "wildlife" OR "ocean" OR "nature") AND year:[2020 TO 2026] AND format:(MPEG4 OR h.264) AND mediatype:(movies)', cat: 'Documentários Recentes', rows: 60 }
+               const excludeAsian = 'AND NOT language:("Korean" OR "Japanese" OR "Chinese" OR "Hindi" OR "Tamil" OR "Arabic") AND NOT subject:("Korean" OR "Korea" OR "adult" OR "erotic" OR "xxx")';
+
+    const queries = [
+        { q: `(language:"Portuguese" OR subject:"Brazil" OR subject:"Cinema Brasileiro") AND format:(MPEG4 OR h.264) ${excludeAsian} AND mediatype:(movies)`, cat: '🇧🇷 Cinema Brasileiro & Português', rows: 80 },
+        { q: `collection:(feature_films) AND language:"English" AND format:(MPEG4 OR h.264) ${excludeAsian} AND mediatype:(movies)`, cat: '🇺🇸 Hollywood & Clássicos EUA', rows: 100 },
+        { q: `subject:("animation" OR "cartoon" OR "superhero" OR "sci-fi") AND language:"English" AND format:(MPEG4 OR h.264) ${excludeAsian} AND mediatype:(movies)`, cat: '🦸 Animações, Heróis & Sci-Fi', rows: 70 },
+        { q: `subject:("documentary" OR "nature" OR "science" OR "history") AND (language:"Portuguese" OR language:"English") AND format:(MPEG4 OR h.264) ${excludeAsian} AND mediatype:(movies)`, cat: '🌍 Documentários (PT/EN)', rows: 70 }
     ];
     try {
         const archivePromise = Promise.all(
