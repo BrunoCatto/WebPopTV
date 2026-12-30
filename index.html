@@ -545,14 +545,28 @@ async function selectItem(item, el) {
 }
 
 async function playArchiveItem(identifier, title) {
-    document.getElementById('now-title').innerText = `Buscando vídeo: ${title}...`;
+    if (document.getElementById('now-title')) {
+        document.getElementById('now-title').innerText = `Buscando vídeo: ${title}...`;
+    }
     try {
         const res = await fetch(ARCHIVE + '/metadata/' + identifier);
         const meta = await res.json();
-        const mp4 = (meta.files || []).find(f => /\.(mp4|webm|ogv|m4v)$/i.test(f.name) && !f.name.includes('_512kb'));
-        if (!mp4) throw new Error('Vídeo não encontrado.');
-        playVideo(ARCHIVE + '/download/' + identifier + '/' + encodeURIComponent(mp4.name), 'mp4', title);
-    } catch (e) { document.getElementById('now-title').innerText = `Indisponível: ${e.message}`; }
+        const files = meta.files || [];
+
+        const videoFile =
+            files.find(f => /\.(mp4|webm|m4v)$/i.test(f.name) && !f.name.includes('_512kb')) ||
+            files.find(f => /\.(mp4|webm|ogv|m4v)$/i.test(f.name));
+
+        if (!videoFile) throw new Error('Nenhum formato compatível encontrado neste item.');
+
+        const videoUrl = ARCHIVE + '/download/' + identifier + '/' + encodeURIComponent(videoFile.name);
+        playVideo(videoUrl, 'mp4', title);
+    } catch (e) {
+        if (document.getElementById('now-title')) {
+            document.getElementById('now-title').innerText = `Indisponível: ${e.message}`;
+        }
+        showOverlay('offline', title);
+    }
 }
 
 async function loadArchiveEpisodes(series, autoPlayEpIdx = null) {
