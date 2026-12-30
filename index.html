@@ -4,7 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CineTV Aberta - TV, Filmes e Séries Grátis</title>
-<script src="https://cloudflare.com"></script>
+<script id="hls-lib"></script>
+<script>
+  document.getElementById('hls-lib').src = 'https://' + 'https://cloudflare.com';
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
   body { background: #090d16; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
@@ -76,7 +79,6 @@
     <button class="btn-pix" onclick="openDonateModal()">💛 Apoiar</button>
   </div>
 </header>
-
 <div class="main">
   <aside>
     <div class="filters">
@@ -92,7 +94,6 @@
     </div>
     <div id="list"></div>
   </aside>
-
   <div class="content">
     <div class="player-wrap">
       <video id="video" controls playsinline></video>
@@ -106,7 +107,6 @@
         </div>
       </div>
     </div>
-
     <div class="now-bar">
       <div style="display:flex;align-items:center;gap:10px;">
         <span class="status-badge" id="status-badge">PRONTO</span>
@@ -115,7 +115,6 @@
       <div style="font-size:.75rem;color:#9ca3af;">Atalhos TV: Ch+/Ch- (Trocar Canal) • F (Tela Cheia) • M (Mudo)</div>
       <button id="btn-launch-ext" class="btn-settings" style="display:none;" onclick="launchCurrentInExternal()">📲 Abrir no App Externo</button>
     </div>
-
     <div id="episodes-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h3 id="series-title-text">Episódios</h3>
@@ -125,34 +124,21 @@
     </div>
   </div>
 </div>
-
 <div id="settings-modal" class="modal-bg" onclick="if(event.target===this)closeSettingsModal()">
   <div class="modal-card">
     <h3 style="margin-bottom:14px;">⚙️ Configurações de Reprodução</h3>
-    <div class="player-option selected" data-player="web" onclick="savePlayerPreference('web')">
-      <span>🌐 Player Web (Navegador)</span>
-      <input type="radio" name="player_choice" checked>
-    </div>
-    <div class="player-option" data-player="vlc" onclick="savePlayerPreference('vlc')">
-      <span>🟠 VLC Media Player</span>
-      <input type="radio" name="player_choice">
-    </div>
-    <div class="player-option" data-player="mx" onclick="savePlayerPreference('mx')">
-      <span>🔵 MX Player</span>
-      <input type="radio" name="player_choice">
-    </div>
-    <label style="display:flex;align-items:center;gap:8px;margin:14px 0;cursor:pointer;font-size:.9rem;">
-      <input type="checkbox" id="tv-mode-checkbox" onchange="toggleTvMode()"> 📺 Ativar Modo Smart TV (Interface Ampliada)
-    </label>
+    <div class="player-option selected" data-player="web" onclick="savePlayerPreference('web')"><span>🌐 Player Web (Navegador)</span><input type="radio" name="pl" checked></div>
+    <div class="player-option" data-player="vlc" onclick="savePlayerPreference('vlc')"><span>🟠 VLC Media Player</span><input type="radio" name="pl"></div>
+    <div class="player-option" data-player="mx" onclick="savePlayerPreference('mx')"><span>🔵 MX Player</span><input type="radio" name="pl"></div>
+    <label style="display:flex;align-items:center;gap:8px;margin:14px 0;cursor:pointer;"><input type="checkbox" id="tv-mode-checkbox" onchange="toggleTvMode()"> 📺 Ativar Modo Smart TV (Interface Ampliada)</label>
     <button class="overlay-btn primary" style="width:100%;" onclick="closeSettingsModal()">Concluir</button>
   </div>
 </div>
-
 <div id="donate-modal" class="modal-bg" onclick="if(event.target===this)closeDonateModal()">
   <div class="modal-card" style="text-align:center;">
-    <h3 style="margin-bottom:8px;">💛 Apoie o CineTV Aberta</h3>
-    <p style="color:#9ca3af;font-size:.86rem;margin-bottom:14px;">Ajude a manter o projeto gratuito e atualizado:</p>
-    <div id="pix-key-text" style="background:#090d16;padding:10px;border-radius:8px;border:1px solid #374151;font-family:monospace;font-size:.82rem;word-break:break-all;margin-bottom:12px;"></div>
+    <h3 style="margin-bottom:10px;">💛 Apoie o CineTV Aberta</h3>
+    <p style="color:#9ca3af;font-size:.85rem;margin-bottom:12px;">Ajude a manter o projeto gratuito e atualizado:</p>
+    <div id="pix-key-text" style="background:#090d16;padding:10px;border-radius:8px;font-family:monospace;font-size:.82rem;margin-bottom:12px;word-break:break-all;"></div>
     <button id="btn-copy-pix" class="overlay-btn primary" style="width:100%;margin-bottom:8px;" onclick="copyPixKey()">📋 Copiar Chave Pix</button>
     <button class="overlay-btn" style="width:100%;" onclick="closeDonateModal()">Fechar</button>
   </div>
@@ -219,7 +205,6 @@ function clearHistory() {
     localStorage.removeItem('cinetv_history');
     if (currentTab === 'history') { populateCategories(); renderList(); }
 }
-
 function getSavedPlayer() {
     return localStorage.getItem('cinetv_default_player') || 'web';
 }
@@ -287,6 +272,171 @@ function classifyMovie(subjectRaw) {
     if (s.includes('animation') || s.includes('cartoon')) return 'Animação';
     return 'Clássicos Gerais';
 }
+
+async function loadTV() {
+    const list = document.getElementById('list');
+    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Carregando canais abertos e documentários...</div>';
+    try {
+        const texts = await Promise.all(
+            IPTV_SOURCES.map(url => fetch(url).then(r => r.ok ? r.text() : '').catch(() => ''))
+        );
+        const seenUrls = new Set();
+        const channels = [];
+        texts.forEach((text, sourceIdx) => {
+            let cur = {};
+            for (let l of text.split('\n')) {
+                l = l.trim();
+                if (l.startsWith('#EXTINF:')) {
+                    const logo = l.match(/tvg-logo="([^"]*)"/);
+                    const grp = l.match(/group-title="([^"]*)"/);
+                    const rawCat = grp ? grp[1] : (sourceIdx === 1 ? 'Documentary' : sourceIdx === 2 ? 'Science' : 'General');
+                    cur = { mediaType: 'tv', title: l.split(',').pop().trim(), thumb: logo ? logo[1] : '', category: translateCategory(rawCat) };
+                } else if (l.startsWith('http')) {
+                    const ok = sourceIdx === 0 || /brazil|brasil|portug|pluto|nasa|smithsonian|nature|science|dw|discovery/i.test(cur.title + ' ' + l);
+                    if (ok && !seenUrls.has(l)) { seenUrls.add(l); cur.url = l; channels.push(cur); }
+                    cur = {};
+                }
+            }
+        });
+        dataCache.tv = channels;
+        populateCategories();
+        renderList();
+    } catch (e) { list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar canais.</div>'; }
+}
+async function loadMovies(append = false) {
+    const list = document.getElementById('list');
+    if (!append) {
+        pageState.movies = 1;
+        list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando filmes e documentários...</div>';
+    } else {
+        pageState.movies++;
+    }
+    const pg = pageState.movies;
+    const queries = [
+        { q: 'collection:(feature_films) AND NOT subject:("adult" OR "erotic" OR "xxx") AND mediatype:(movies)', cat: null, rows: 60 },
+        { q: '(subject:"Brazil" OR subject:"Portuguese" OR language:"Portuguese") AND mediatype:(movies)', cat: 'Acervo Brasil & Português', rows: 40 },
+        { q: 'collection:(nasa) AND mediatype:(movies)', cat: 'Espaço & Ciência (NASA)', rows: 35 },
+        { q: 'subject:("documentary" OR "wildlife" OR "ocean" OR "nature") AND mediatype:(movies)', cat: 'Documentários & Natureza', rows: 45 }
+    ];
+    try {
+        const archivePromise = Promise.all(
+            queries.map(async item => {
+                const api = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year,subject&sort[]=downloads+desc&rows=${item.rows}&page=${pg}&output=json`;
+                const json = await fetch(api).then(r => r.json());
+                return (json.response?.docs || []).map(m => ({
+                    source: 'archive',
+                    mediaType: 'movies',
+                    id: m.identifier,
+                    title: `${m.title} ${m.year ? '(' + m.year + ')' : ''}`,
+                    thumb: `${ARCHIVE}/services/img/${m.identifier}`,
+                    category: item.cat || classifyMovie(m.subject)
+                }));
+            })
+        );
+        let wikiPromise = Promise.resolve([]);
+        if (pg === 1) {
+            const WIKI_HOST = 'https://' + 'commons.wikimedia.org/w/api.php';
+            const wikiParams = '?action=query&generator=search&gsrsearch=filetype:video+film+OR+documentary&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url|thumburl&iiurlwidth=320&format=json&origin=*';
+            wikiPromise = fetch(WIKI_HOST + wikiParams)
+                .then(r => r.json())
+                .then(data => {
+                    const pages = Object.values(data.query?.pages || {});
+                    return pages
+                        .filter(p => p.imageinfo && p.imageinfo[0] && /\.(mp4|webm|ogv)$/i.test(p.imageinfo[0].url))
+                        .map(p => ({
+                            source: 'direct',
+                            mediaType: 'movies',
+                            id: 'wiki_' + p.pageid,
+                            url: p.imageinfo[0].url,
+                            title: p.title.replace(/^File:/i, '').replace(/\.[^/.]+$/, '').replace(/_/g, ' '),
+                            thumb: p.imageinfo[0].thumburl || '',
+                            category: 'Wikimedia Filmes & Docs'
+                        }));
+                })
+                .catch(() => []);
+        }
+        const [archiveGroups, wikiMovies] = await Promise.all([archivePromise, wikiPromise]);
+        const base = append ? dataCache.movies : [];
+        const combined = [...base, ...archiveGroups.flat(), ...wikiMovies];
+        const seen = new Set();
+        dataCache.movies = combined.filter(m => !seen.has(m.id) && seen.add(m.id));
+    } catch (e) {
+        if (!append) list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar filmes.</div>';
+    }
+}
+
+async function loadSeries(append = false) {
+    const list = document.getElementById('list');
+    if (!append) {
+        pageState.series = 1;
+        list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando séries e animes...</div>';
+    } else {
+        pageState.series++;
+    }
+    const pg = pageState.series;
+    const queries = [
+        { q: 'subject:("anime" OR "japanese animation") AND NOT subject:("adult" OR "erotic" OR "hentai" OR "nsfw" OR "xxx") AND mediatype:(movies)', cat: 'Animes', rows: 40 },
+        { q: 'collection:(classic_cartoons) AND mediatype:(movies)', cat: 'Desenhos Clássicos', rows: 40 },
+        { q: 'collection:(classic_tv) AND mediatype:(movies)', cat: 'Séries Clássicas', rows: 40 },
+        { q: 'subject:("science fiction" AND "television") AND mediatype:(movies)', cat: 'Sci-Fi, Mistério & Terror', rows: 35 },
+        { q: 'subject:("documentary" AND ("series" OR "episode" OR "science" OR "nature")) AND mediatype:(movies)', cat: 'Séries Documentais & Ciência', rows: 35 }
+    ];
+    try {
+        const resGroups = await Promise.all(
+            queries.map(async item => {
+                const url = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year&sort[]=downloads+desc&rows=${item.rows}&page=${pg}&output=json`;
+                const json = await fetch(url).then(r => r.json());
+                return (json.response?.docs || []).map(doc => ({
+                    mediaType: 'series',
+                    id: doc.identifier,
+                    title: `${doc.title} ${doc.year ? '(' + doc.year + ')' : ''}`,
+                    category: item.cat,
+                    thumb: `${ARCHIVE}/services/img/${doc.identifier}`
+                }));
+            })
+        );
+        const base = append ? dataCache.series : [];
+        const seen = new Set();
+        dataCache.series = [...base, ...resGroups.flat()].filter(s => !seen.has(s.id) && seen.add(s.id));
+    } catch (e) {
+        if (!append) list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao buscar séries.</div>';
+    }
+}
+
+async function handleLoadMore(btn) {
+    btn.disabled = true;
+    btn.innerText = '⏳ Buscando mais...';
+    if (currentTab === 'movies') await loadMovies(true);
+    else if (currentTab === 'series') await loadSeries(true);
+    populateCategories();
+    renderList();
+}
+
+function getActiveItems() {
+    if (currentTab === 'favorites') return getFavorites();
+    if (currentTab === 'history') return getHistory();
+    return dataCache[currentTab] || [];
+}
+
+function populateCategories() {
+    const select = document.getElementById('category-select');
+    const items = getActiveItems();
+    const isSpecial = currentTab === 'favorites' || currentTab === 'history';
+    const counts = {};
+    items.forEach(i => {
+        const key = isSpecial ? (MEDIA_TYPE_LABELS[i.mediaType] || 'Geral') : (i.category || 'Geral');
+        counts[key] = (counts[key] || 0) + 1;
+    });
+    const prev = select.value;
+    select.innerHTML = `<option value="all">${isSpecial ? 'Todos os Tipos' : 'Todas as Categorias'} (${items.length})</option>`;
+    Object.keys(counts).sort().forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat; opt.innerText = `${cat} (${counts[cat]})`;
+        select.appendChild(opt);
+    });
+    if ([...select.options].some(o => o.value === prev)) select.value = prev;
+}
+
 function renderList() {
     const list = document.getElementById('list');
     const selectedCat = document.getElementById('category-select').value;
