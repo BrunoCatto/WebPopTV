@@ -324,7 +324,14 @@
 
 <script>
 const ARCHIVE = 'https://' + 'archive.org';
-const IPTV_BR = 'https://' + 'iptv-org.github.io/iptv/countries/br.m3u';
+const IPTV_BASE = 'https://' + 'iptv-org.github.io/iptv';
+const IPTV_SOURCES = [
+    IPTV_BASE + '/countries/br.m3u',
+    IPTV_BASE + '/categories/documentary.m3u',
+    IPTV_BASE + '/categories/science.m3u',
+    IPTV_BASE + '/categories/movies.m3u'
+];
+
 
 let currentTab = 'tv';
 let dataCache = { tv: [], movies: [], series: [] };
@@ -460,6 +467,7 @@ function closeSettingsModal() {
 const catDictionary = {
     'News': 'Notícias', 'Entertainment': 'Entretenimento', 'Sports': 'Esportes',
     'Movies': 'Filmes', 'Kids': 'Infantil', 'Music': 'Música', 'Documentary': 'Documentários',
+    'Science': 'Ciência & Natureza', 'Classic': 'Clássicos', 'Animation': 'Animação',
     'Education': 'Educação', 'Religious': 'Religioso', 'Culture': 'Cultura',
     'General': 'Variedades', 'Comedy': 'Comédia', 'Series': 'Séries',
     'Lifestyle': 'Estilo de Vida', 'Business': 'Negócios', 'Shop': 'Vendas'
@@ -507,44 +515,79 @@ function classifyMovie(subjectRaw) {
 
 async function loadTV() {
     const list = document.getElementById('list');
-    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Carregando canais...</div>';
+    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Carregando canais abertos e documentários...</div>';
     try {
-        const res = await fetch(IPTV_BR);
-        const text = await res.text();
-        const lines = text.split('\n');
-        let cur = {};
+        const texts = await Promise.all(
+            IPTV_SOURCES.map(url => fetch(url).then(r => r.ok ? r.text() : '').catch(() => ''))
+        );
+        const seenUrls = new Set();
         const channels = [];
-        for (let l of lines) {
-            l = l.trim();
-            if (l.startsWith('#EXTINF:')) {
-                const logo = l.match(/tvg-logo="([^"]*)"/);
-                const grp = l.match(/group-title="([^"]*)"/);
-                cur = { mediaType: 'tv', title: l.split(',').pop().trim(), thumb: logo ? logo[1] : '', category: translateCategory(grp ? grp[1] : 'General') };
-            } else if (l.startsWith('http')) {
-                cur.url = l; channels.push(cur); cur = {};
+
+        texts.forEach((text, sourceIdx) => {
+            const lines = text.split('\n');
+            let cur = {};
+            for (let l of lines) {
+                l = l.trim();
+                if (l.startsWith('#EXTINF:')) {
+                    const logo = l.match(/tvg-logo="([^"]*)"/);
+                    const grp = l.match(/group-title="([^"]*)"/);
+                    const rawCat = grp ? grp[1] : (sourceIdx === 1 ? 'Documentary' : sourceIdx === 2 ? 'Science' : 'General');
+                    cur = {
+                        mediaType: 'tv',
+                        title: l.split(',').pop().trim(),
+                        thumb: logo ? logo[1] : '',
+                        category: translateCategory(rawCat)
+                    };
+                } else if (l.startsWith('http')) {
+                    const isBrOrDoc = sourceIdx === 0 || /brazil|brasil|portug|pluto|nasa|smithsonian|nature|science|dw|discovery/i.test(cur.title + ' ' + l);
+                    if (isBrOrDoc && !seenUrls.has(l)) {
+                        seenUrls.add(l);
+                        cur.url = l;
+                        channels.push(cur);
+                    }
+                    cur = {};
+                }
             }
-        }
+        });
+
         dataCache.tv = channels;
         populateCategories();
         renderList();
-    } catch (e) { list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar canais.</div>'; }
+    } catch (e) {
+        list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar canais.</div>';
+    }
 }
 
 async function loadMovies() {
     const list = document.getElementById('list');
-    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando filmes...</div>';
+    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando filmes e documentários atualizados...</div>';
+    const queries = [
+        { q: 'collection:(feature_films) AND mediatype:(movies)', cat: null, sort: 'downloads+desc', rows: 80 },
+        { q: 'subject:("documentary" OR "nature" OR "science" OR "space") AND mediatype:(movies)', cat: 'Documentários & Ciência', sort: 'date+desc', rows: 50 },
+        { q: 'collection:(opensource_movies) AND year:[2018 TO 2026] AND mediatype:(movies)', cat: 'Produções Recentes (Abertas)', sort: 'downloads+desc', rows: 50 }
+    ];
+
     try {
-        const api = ARCHIVE + '/advancedsearch.php?q=collection:(feature_films)+AND+mediatype:(movies)&fl[]=identifier,title,year,subject&sort[]=downloads+desc&rows=120&page=1&output=json';
-        const res = await fetch(api);
-        const json = await res.json();
-        dataCache.movies = (json.response?.docs || []).map(m => ({
-            mediaType: 'movies',
-            id: m.identifier,
-            title: `${m.title} ${m.year ? '(' + m.year + ')' : ''}`,
-            thumb: ARCHIVE + '/services/img/' + m.identifier,
-            category: classifyMovie(m.subject)
-        }));
-    } catch (e) { list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar filmes.</div>'; }
+        const results = await Promise.all(
+            queries.map(async item => {
+                const api = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year,subject&sort[]=${item.sort}&rows=${item.rows}&page=1&output=json`;
+                const res = await fetch(api);
+                const json = await res.json();
+                return (json.response?.docs || []).map(m => ({
+                    mediaType: 'movies',
+                    id: m.identifier,
+                    title: `${m.title} ${m.year ? '(' + m.year + ')' : ''}`,
+                    thumb: `${ARCHIVE}/services/img/${m.identifier}`,
+                    category: item.cat || classifyMovie(m.subject)
+                }));
+            })
+        );
+
+        const seen = new Set();
+        dataCache.movies = results.flat().filter(m => !seen.has(m.id) && seen.add(m.id));
+    } catch (e) {
+        list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar filmes.</div>';
+    }
 }
 
 async function loadSeries() {
