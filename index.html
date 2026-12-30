@@ -557,23 +557,36 @@ async function loadArchiveEpisodes(series, autoPlayEpIdx = null) {
     const box = document.getElementById('episodes-box');
     const grid = document.getElementById('ep-grid');
     box.style.display = 'flex';
+    const epsBtn = document.getElementById('btn-show-eps');
+    if (epsBtn) epsBtn.style.display = 'inline-block';
+
     document.getElementById('series-title-text').innerText = series.title;
     document.getElementById('ep-total-badge').innerText = '...';
     grid.innerHTML = '<div style="color:#9ca3af;padding:10px;">Buscando episódios...</div>';
+
     try {
         const res = await fetch(ARCHIVE + '/metadata/' + series.id);
         const meta = await res.json();
-        const videoFiles = (meta.files || []).filter(f => /\.(mp4|webm|ogv|m4v)$/i.test(f.name) && !f.name.includes('_512kb')).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+        const videoFiles = (meta.files || [])
+            .filter(f => /\.(mp4|webm|ogv|m4v)$/i.test(f.name) && !f.name.includes('_512kb'))
+            .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+
         document.getElementById('ep-total-badge').innerText = `${videoFiles.length} eps`;
         grid.innerHTML = '';
-        if (!videoFiles.length) { grid.innerHTML = '<div style="color:#fca5a5;padding:10px;">Nenhum episódio disponível.</div>'; return; }
+
+        if (!videoFiles.length) {
+            grid.innerHTML = '<div style="color:#fca5a5;padding:10px;">Nenhum episódio disponível.</div>';
+            return;
+        }
+
         let targetBtn = null;
         videoFiles.forEach((f, idx) => {
             const btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'ep-btn';
+            btn.type = 'button';
+            btn.className = 'ep-btn';
             const cleanName = (f.title || f.name.replace(/\.[^/.]+$/, '').replace(/_/g, ' ')).trim();
             btn.innerHTML = `<div style="font-size:.75rem;color:#10b981;font-weight:bold;">Episódio ${idx + 1}</div><div style="font-size:.84rem;margin-top:3px;">${cleanName}</div>`;
-                        btn.onclick = () => {
+            btn.onclick = () => {
                 document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
                 showOverlay('hide');
@@ -584,8 +597,17 @@ async function loadArchiveEpisodes(series, autoPlayEpIdx = null) {
                     document.getElementById('video').scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
             };
-        if (targetBtn) { targetBtn.click(); targetBtn.scrollIntoView({ block: 'center' }); }
-    } catch (e) { grid.innerHTML = '<div style="color:#fca5a5;padding:10px;">Erro ao listar episódios.</div>'; }
+            grid.appendChild(btn);
+            if (autoPlayEpIdx !== null && idx === autoPlayEpIdx) targetBtn = btn;
+        });
+
+        if (targetBtn) {
+            targetBtn.click();
+            targetBtn.scrollIntoView({ block: 'center' });
+        }
+    } catch (e) {
+        grid.innerHTML = '<div style="color:#fca5a5;padding:10px;">Erro ao listar episódios.</div>';
+    }
 }
 function launchExternalPlayer(url, title, playerType) {
     if (!url) return;
