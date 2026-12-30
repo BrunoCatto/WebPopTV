@@ -560,20 +560,23 @@ async function loadTV() {
 
 async function loadMovies() {
     const list = document.getElementById('list');
-    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando filmes e documentários atualizados...</div>';
-    const queries = [
-        { q: 'collection:(feature_films) AND mediatype:(movies)', cat: null, sort: 'downloads+desc', rows: 80 },
-        { q: 'subject:("documentary" OR "nature" OR "science" OR "space") AND mediatype:(movies)', cat: 'Documentários & Ciência', sort: 'date+desc', rows: 50 },
-        { q: 'collection:(opensource_movies) AND year:[2018 TO 2026] AND mediatype:(movies)', cat: 'Produções Recentes (Abertas)', sort: 'downloads+desc', rows: 50 }
+    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Somando filmes do Internet Archive + Wikimedia Commons...</div>';
+
+    const archiveQueries = [
+        { q: 'collection:(feature_films) AND mediatype:(movies)', cat: null, rows: 100 },
+        { q: '(subject:"Brazil" OR subject:"Portuguese" OR language:"Portuguese") AND mediatype:(movies)', cat: 'Acervo Brasil & Português', rows: 60 },
+        { q: 'collection:(nasa) AND mediatype:(movies)', cat: 'Espaço & Ciência (NASA)', rows: 50 },
+        { q: 'subject:("documentary" OR "wildlife" OR "ocean" OR "nature") AND mediatype:(movies)', cat: 'Documentários & Natureza', rows: 60 }
     ];
 
     try {
-        const results = await Promise.all(
-            queries.map(async item => {
-                const api = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year,subject&sort[]=${item.sort}&rows=${item.rows}&page=1&output=json`;
+        const archivePromise = Promise.all(
+            archiveQueries.map(async item => {
+                const api = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year,subject&sort[]=downloads+desc&rows=${item.rows}&page=1&output=json`;
                 const res = await fetch(api);
                 const json = await res.json();
                 return (json.response?.docs || []).map(m => ({
+                    source: 'archive',
                     mediaType: 'movies',
                     id: m.identifier,
                     title: `${m.title} ${m.year ? '(' + m.year + ')' : ''}`,
@@ -583,8 +586,32 @@ async function loadMovies() {
             })
         );
 
+        const WIKI_HOST = 'https://' + 'commons.wikimedia.org/w/api.php';
+        const wikiParams = '?action=query&generator=search&gsrsearch=filetype:video+film+OR+documentary&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url|thumburl&iiurlwidth=320&format=json&origin=*';
+        
+        const wikiPromise = fetch(WIKI_HOST + wikiParams)
+            .then(r => r.json())
+            .then(data => {
+                const pages = Object.values(data.query?.pages || {});
+                return pages
+                    .filter(p => p.imageinfo && p.imageinfo[0] && /\.(mp4|webm|ogv)$/i.test(p.imageinfo[0].url))
+                    .map(p => ({
+                        source: 'direct',
+                        mediaType: 'movies',
+                        id: 'wiki_' + p.pageid,
+                        url: p.imageinfo[0].url,
+                        title: p.title.replace(/^File:/i, '').replace(/\.[^/.]+$/, '').replace(/_/g, ' '),
+                        thumb: p.imageinfo[0].thumburl || '',
+                        category: 'Wikimedia Filmes & Docs'
+                    }));
+            })
+            .catch(() => []);
+
+        const [archiveGroups, wikiMovies] = await Promise.all([archivePromise, wikiPromise]);
+
+        const combined = [...archiveGroups.flat(), ...wikiMovies];
         const seen = new Set();
-        dataCache.movies = results.flat().filter(m => !seen.has(m.id) && seen.add(m.id));
+        dataCache.movies = combined.filter(m => !seen.has(m.id) && seen.add(m.id));
     } catch (e) {
         list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar filmes.</div>';
     }
@@ -745,14 +772,14 @@ async function selectItem(item, el) {
     if (targetType === 'tv') {
         addToHistory({ ...item, mediaType: 'tv' });
         playVideo(item.url, 'hls', item.title);
-    } else if (targetType === 'movies') {
+        } else if (targetType === 'movies') {
         addToHistory({ ...item, mediaType: 'movies' });
-        await playArchiveItem(item.id, item.title);
-    } else if (targetType === 'series') {
-        addToHistory({ ...item, mediaType: 'series' }, item.epIndex ?? null);
-        await loadArchiveEpisodes(item, item.epIndex ?? null);
+        if (item.source === 'direct' && item.url) {
+            playVideo(item.url, 'mp4', item.title);
+        } else {
+            await playArchiveItem(item.id, item.title);
+        }
     }
-}
 
 async function playArchiveItem(identifier, title) {
     document.getElementById('now-title').innerText = `Buscando vídeo: ${title}...`;
