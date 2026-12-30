@@ -641,24 +641,27 @@ function playVideo(url, type, title) {
     currentStream = { url, type, title };
     const extBtn = document.getElementById('btn-launch-ext');
     if (extBtn) extBtn.style.display = 'inline-block';
+
     const preferredPlayer = getSavedPlayer();
     if (preferredPlayer !== 'web') {
         if (hls) { hls.destroy(); hls = null; }
         const video = document.getElementById('video');
-        video.pause(); video.removeAttribute('src'); video.load();
-        document.getElementById('now-title').innerText = title;
-        document.getElementById('status-badge').innerText = PLAYER_NAMES[preferredPlayer];
+        if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
+        if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
+        if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = PLAYER_NAMES[preferredPlayer];
         showOverlay('external', title);
         launchExternalPlayer(url, title, preferredPlayer);
         return;
     }
+
     playInWeb(url, type, title);
 }
 
 function playInWeb(url, type, title) {
     const video = document.getElementById('video');
-    document.getElementById('now-title').innerText = title;
-    document.getElementById('status-badge').innerText = type.toUpperCase();
+    if (!video) return;
+    if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
+    if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = type.toUpperCase();
     showOverlay('hide');
 
     if (hls) { hls.destroy(); hls = null; }
@@ -672,8 +675,8 @@ function playInWeb(url, type, title) {
         : url;
 
     const setOffline = () => {
-        document.getElementById('status-badge').innerText = '⚠️ Offline';
-        document.getElementById('now-title').innerText = `${title} (Fora do ar)`;
+        if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = '⚠️ Offline';
+        if (document.getElementById('now-title')) document.getElementById('now-title').innerText = `${title} (Fora do ar)`;
         showOverlay('offline', title);
     };
 
