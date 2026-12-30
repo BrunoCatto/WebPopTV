@@ -332,7 +332,6 @@ const IPTV_SOURCES = [
     IPTV_BASE + '/categories/movies.m3u'
 ];
 
-
 let currentTab = 'tv';
 let dataCache = { tv: [], movies: [], series: [] };
 let hls = null;
@@ -472,7 +471,6 @@ const catDictionary = {
     'General': 'Variedades', 'Comedy': 'Comédia', 'Series': 'Séries',
     'Lifestyle': 'Estilo de Vida', 'Business': 'Negócios', 'Shop': 'Vendas'
 };
-
 async function init() {
     updatePlayerUI();
     setupRemoteControl();
@@ -560,20 +558,23 @@ async function loadTV() {
 
 async function loadMovies() {
     const list = document.getElementById('list');
-    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando filmes e documentários atualizados...</div>';
-    const queries = [
-        { q: 'collection:(feature_films) AND mediatype:(movies)', cat: null, sort: 'downloads+desc', rows: 80 },
-        { q: 'subject:("documentary" OR "nature" OR "science" OR "space") AND mediatype:(movies)', cat: 'Documentários & Ciência', sort: 'date+desc', rows: 50 },
-        { q: 'collection:(opensource_movies) AND year:[2018 TO 2026] AND mediatype:(movies)', cat: 'Produções Recentes (Abertas)', sort: 'downloads+desc', rows: 50 }
+    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Somando filmes do Internet Archive + Wikimedia Commons...</div>';
+
+    const archiveQueries = [
+        { q: 'collection:(feature_films) AND mediatype:(movies)', cat: null, rows: 100 },
+        { q: '(subject:"Brazil" OR subject:"Portuguese" OR language:"Portuguese") AND mediatype:(movies)', cat: 'Acervo Brasil & Português', rows: 60 },
+        { q: 'collection:(nasa) AND mediatype:(movies)', cat: 'Espaço & Ciência (NASA)', rows: 50 },
+        { q: 'subject:("documentary" OR "wildlife" OR "ocean" OR "nature") AND mediatype:(movies)', cat: 'Documentários & Natureza', rows: 60 }
     ];
 
     try {
-        const results = await Promise.all(
-            queries.map(async item => {
-                const api = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year,subject&sort[]=${item.sort}&rows=${item.rows}&page=1&output=json`;
+        const archivePromise = Promise.all(
+            archiveQueries.map(async item => {
+                const api = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year,subject&sort[]=downloads+desc&rows=${item.rows}&page=1&output=json`;
                 const res = await fetch(api);
                 const json = await res.json();
                 return (json.response?.docs || []).map(m => ({
+                    source: 'archive',
                     mediaType: 'movies',
                     id: m.identifier,
                     title: `${m.title} ${m.year ? '(' + m.year + ')' : ''}`,
@@ -583,8 +584,32 @@ async function loadMovies() {
             })
         );
 
+        const WIKI_HOST = 'https://' + 'commons.wikimedia.org/w/api.php';
+        const wikiParams = '?action=query&generator=search&gsrsearch=filetype:video+film+OR+documentary&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url|thumburl&iiurlwidth=320&format=json&origin=*';
+
+        const wikiPromise = fetch(WIKI_HOST + wikiParams)
+            .then(r => r.json())
+            .then(data => {
+                const pages = Object.values(data.query?.pages || {});
+                return pages
+                    .filter(p => p.imageinfo && p.imageinfo[0] && /\.(mp4|webm|ogv)$/i.test(p.imageinfo[0].url))
+                    .map(p => ({
+                        source: 'direct',
+                        mediaType: 'movies',
+                        id: 'wiki_' + p.pageid,
+                        url: p.imageinfo[0].url,
+                        title: p.title.replace(/^File:/i, '').replace(/\.[^/.]+$/, '').replace(/_/g, ' '),
+                        thumb: p.imageinfo[0].thumburl || '',
+                        category: 'Wikimedia Filmes & Docs'
+                    }));
+            })
+            .catch(() => []);
+
+        const [archiveGroups, wikiMovies] = await Promise.all([archivePromise, wikiPromise]);
+
+        const combined = [...archiveGroups.flat(), ...wikiMovies];
         const seen = new Set();
-        dataCache.movies = results.flat().filter(m => !seen.has(m.id) && seen.add(m.id));
+        dataCache.movies = combined.filter(m => !seen.has(m.id) && seen.add(m.id));
     } catch (e) {
         list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar filmes.</div>';
     }
@@ -592,17 +617,19 @@ async function loadMovies() {
 
 async function loadSeries() {
     const list = document.getElementById('list');
-    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando séries e animes...</div>';
+    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando séries, animes e documentários...</div>';
     const queries = [
-        { q: 'subject:("anime" OR "japanese animation") AND mediatype:(movies)', cat: 'Animes' },
-        { q: 'collection:(classic_cartoons) AND mediatype:(movies)', cat: 'Desenhos Clássicos' },
-        { q: 'collection:(classic_tv) AND mediatype:(movies)', cat: 'Séries Clássicas' },
-        { q: 'subject:("science fiction" AND "television") AND mediatype:(movies)', cat: 'Séries Sci-Fi & Mistério' }
+        { q: 'subject:("anime" OR "japanese animation") AND mediatype:(movies)', cat: 'Animes', rows: 45 },
+        { q: 'collection:(classic_cartoons) AND mediatype:(movies)', cat: 'Desenhos Clássicos', rows: 45 },
+        { q: 'collection:(classic_tv) AND mediatype:(movies)', cat: 'Séries Clássicas', rows: 45 },
+        { q: 'subject:("science fiction" AND "television") AND mediatype:(movies)', cat: 'Sci-Fi, Mistério & Terror', rows: 40 },
+        { q: 'subject:("documentary" AND ("series" OR "episode" OR "science" OR "nature")) AND mediatype:(movies)', cat: 'Séries Documentais & Ciência', rows: 40 },
+        { q: 'subject:("sitcom" OR "comedy series") AND mediatype:(movies)', cat: 'Comédia & Sitcoms', rows: 35 }
     ];
     try {
         const results = await Promise.all(
             queries.map(async (item) => {
-                const url = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year&sort[]=downloads+desc&rows=30&page=1&output=json`;
+                const url = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year&sort[]=downloads+desc&rows=${item.rows}&page=1&output=json`;
                 const res = await fetch(url);
                 const json = await res.json();
                 return (json.response?.docs || []).map(doc => ({
@@ -652,51 +679,6 @@ function renderList() {
 
     const filtered = getActiveItems().filter(i => {
         const groupVal = isSpecial ? (MEDIA_TYPE_LABELS[i.mediaType] || 'Geral') : (i.category || 'Geral');
-        return (selectedCat === 'all' || groupVal === selectedCat) && i.title.toLowerCase().includes(q);
-    });
-
-    document.getElementById('cat-label').innerText = selectedCat === 'all' ? 'Todos' : selectedCat;
-    document.getElementById('items-count').innerText = `${filtered.length} itens`;
-
-    list.innerHTML = '';
-
-    if (!filtered.length) {
-        const emptyMsg = currentTab === 'favorites'
-            ? 'Nenhum favorito salvo ainda. Clique na estrela ☆ ao lado de qualquer canal, filme ou série!'
-            : currentTab === 'history'
-            ? 'Seu histórico está vazio. Os canais, filmes e séries que você assistir aparecerão aqui.'
-            : 'Nenhum item encontrado.';
-        list.innerHTML = `<div style="padding:18px;color:#9ca3af;font-size:.86rem;line-height:1.5;text-align:center;">${emptyMsg}</div>`;
-        return;
-    }
-
-    filtered.forEach(item => {
-        const div = document.createElement('div');
-        div.className = 'item-card';
-        div.tabIndex = 0;
-
-        const fav = isFavorite(item);
-        const kindBadge = isSpecial ? `<span class="type-pill">${MEDIA_TYPE_LABELS[item.mediaType] || ''}</span>` : '';
-        const epTag = (currentTab === 'history' && item.epIndex !== null && item.epIndex !== undefined)
-            ? ` • Ep. ${item.epIndex + 1}` : '';
-
-        div.innerHTML = `
-            <img src="${item.thumb}" onerror="this.style.display='none'">
-            <div class="item-info">
-                <div class="item-title">${item.title}</div>
-                <div class="item-sub">${kindBadge}<span>${item.category}${epTag}</span></div>
-            </div>
-            <button type="button" class="fav-btn ${fav ? 'is-fav' : ''}" title="${fav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}">${fav ? '★' : '☆'}</button>
-        `;
-
-        const starBtn = div.querySelector('.fav-btn');
-        starBtn.onclick = (e) => toggleFavorite(item, e);
-
-        div.onclick = () => selectItem(item, div);
-        list.appendChild(div);
-    });
-}
-
 function showOverlay(mode, title = '') {
     const ov = document.getElementById('player-overlay');
     if (!ov) return;
@@ -713,7 +695,7 @@ function showOverlay(mode, title = '') {
                 <button type="button" class="overlay-btn" onclick="launchExternalPlayer(currentStream.url, currentStream.title, 'mx')">🔵 Abrir no MX Player</button>
             </div>
             <div class="overlay-contact">
-                Reportar canal fora do ar: <a href="https://t.me/BrunoCatto" target="_blank" rel="noopener noreferrer">@BrunoCatto</a>
+                Reportar canal fora do ar: <a href="https://t.me" target="_blank" rel="noopener noreferrer">@BrunoCatto</a>
             </div>
         `;
     } else if (mode === 'external') {
@@ -747,7 +729,11 @@ async function selectItem(item, el) {
         playVideo(item.url, 'hls', item.title);
     } else if (targetType === 'movies') {
         addToHistory({ ...item, mediaType: 'movies' });
-        await playArchiveItem(item.id, item.title);
+        if (item.source === 'direct' && item.url) {
+            playVideo(item.url, 'mp4', item.title);
+        } else {
+            await playArchiveItem(item.id, item.title);
+        }
     } else if (targetType === 'series') {
         addToHistory({ ...item, mediaType: 'series' }, item.epIndex ?? null);
         await loadArchiveEpisodes(item, item.epIndex ?? null);
@@ -904,91 +890,6 @@ function playInWeb(url, type, title) {
                 }
             }
         });
-    } else {
-        video.src = url;
-        video.onerror = setOffline;
-        video.play().catch(() => {});
-    }
-}
-
-function setupRemoteControl() {
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' || e.key === 'Backspace' && document.activeElement.tagName !== 'INPUT') {
-            const settingsOpen = document.getElementById('settings-modal').style.display === 'flex';
-            const donateOpen = document.getElementById('donate-modal').style.display === 'flex';
-            if (settingsOpen) { closeSettingsModal(); e.preventDefault(); return; }
-            if (donateOpen) { closeDonateModal(); e.preventDefault(); return; }
-        }
-
-        const active = document.activeElement;
-        if (!active || active === document.body) return;
-
-        if (e.key === 'Enter' && active.classList.contains('item-card')) {
-            active.click();
-            e.preventDefault();
-            return;
-        }
-
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            if (active.classList.contains('item-card') || active.classList.contains('ep-btn')) {
-                const sibling = e.key === 'ArrowDown' ? active.nextElementSibling : active.previousElementSibling;
-                if (sibling) {
-                    sibling.focus();
-                    sibling.scrollIntoView({ block: 'nearest' });
-                    e.preventDefault();
-                }
-            } else if (active.classList.contains('nav-btn') && e.key === 'ArrowDown') {
-                const firstCard = document.querySelector('#list .item-card');
-                if (firstCard) { firstCard.focus(); e.preventDefault(); }
-            }
-        } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-            if (active.classList.contains('nav-btn')) {
-                const sibling = e.key === 'ArrowRight' ? active.nextElementSibling : active.previousElementSibling;
-                if (sibling && sibling.classList.contains('nav-btn')) {
-                    sibling.focus();
-                    e.preventDefault();
-                }
-            } else if (active.classList.contains('item-card') && e.key === 'ArrowRight') {
-                const epBox = document.getElementById('episodes-box');
-                if (epBox && epBox.style.display === 'flex') {
-                    const firstEp = epBox.querySelector('.ep-btn');
-                    if (firstEp) { firstEp.focus(); e.preventDefault(); }
-                } else {
-                    const video = document.getElementById('video');
-                    if (video) { video.focus(); e.preventDefault(); }
-                }
-            } else if (active.classList.contains('ep-btn') && e.key === 'ArrowLeft') {
-                const activeCard = document.querySelector('#list .item-card.active') || document.querySelector('#list .item-card');
-                if (activeCard) { activeCard.focus(); e.preventDefault(); }
-            }
-        }
-    });
-}
-
-const PIX_KEY = 'd8a6f2eb-9ee1-4c74-b9ca-020d273979f5';
-
-function openDonateModal() {
-    document.getElementById('pix-key-text').innerText = PIX_KEY;
-    document.getElementById('donate-modal').style.display = 'flex';
-}
-
-function closeDonateModal() {
-    document.getElementById('donate-modal').style.display = 'none';
-}
-
-function copyPixKey() {
-    navigator.clipboard.writeText(PIX_KEY).then(() => {
-        const btn = document.getElementById('btn-copy-pix');
-        btn.innerText = '✅ Chave Pix Copiada! Obrigado pelo apoio!';
-        btn.style.background = '#fbbf24';
-        setTimeout(() => {
-            btn.innerText = '📋 Copiar Chave Pix';
-            btn.style.background = '';
-        }, 3500);
-    });
-}
-
-init();
 </script>
 </body>
 </html>
