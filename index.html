@@ -76,7 +76,7 @@
   </nav>
      <div class="header-right">
     <button class="btn-settings" onclick="reloadApp()" title="Recarregar aplicativo e listas">🔄 Atualizar</button>
-    <a href="https://t.me/@BrunoCatto" target="_blank" rel="noopener noreferrer" class="btn-settings" style="text-decoration:none;color:#38bdf8;border-color:#0284c7;">✈️ @BrunoCatto</a>
+    <a href="#" class="tg-contact-link btn-settings" target="_blank" rel="noopener noreferrer" style="text-decoration:none;color:#38bdf8;border-color:#0284c7;">✈️ @BrunoCatto</a>
     <button class="btn-settings" onclick="openSettingsModal()">⚙️ <span id="header-player-label">Player Web</span></button>
     <button class="btn-pix" onclick="openDonateModal()">💛 Apoiar</button>
   </div>
@@ -109,9 +109,10 @@
           <button class="overlay-btn primary" onclick="playFirstAvailable()">▶ Assistir Agora</button>
           <button class="overlay-btn" onclick="openSettingsModal()">⚙️ Configurar Player / TV</button>
         </div>
-                <div style="margin-top:16px;font-size:.84rem;color:#9ca3af;">
-          Suporte e contato: <a href="https://t.me" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;text-decoration:none;">@BrunoCatto</a>
+                        <div style="margin-top:16px;font-size:.84rem;color:#9ca3af;">
+          Suporte e contato: <a href="#" class="tg-contact-link" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;text-decoration:none;">@BrunoCatto</a>
         </div>
+
       </div>
  </div>
       </div>
@@ -726,6 +727,10 @@ function reloadApp() {
     const cleanUrl = window.location.pathname + '?v=' + Date.now();
     window.location.replace(cleanUrl);
 }
+  document.querySelectorAll('.tg-contact-link').forEach(link => {
+    link.href = 'https://' + 't.me/' + 'BrunoCatto';
+});
+
 init();
 </script>
 </body>
