@@ -74,7 +74,8 @@
     <button class="nav-btn" onclick="switchTab('favorites', this)">★ Favoritos</button>
     <button class="nav-btn" onclick="switchTab('history', this)">🕒 Continuar</button>
   </nav>
-    <div class="header-right">
+     <div class="header-right">
+    <button class="btn-settings" onclick="reloadApp()" title="Recarregar aplicativo e listas">🔄 Atualizar</button>
     <a href="https://t.me/@BrunoCatto" target="_blank" rel="noopener noreferrer" class="btn-settings" style="text-decoration:none;color:#38bdf8;border-color:#0284c7;">✈️ @BrunoCatto</a>
     <button class="btn-settings" onclick="openSettingsModal()">⚙️ <span id="header-player-label">Player Web</span></button>
     <button class="btn-pix" onclick="openDonateModal()">💛 Apoiar</button>
@@ -721,7 +722,10 @@ function copyPixKey() {
         setTimeout(() => { btn.innerText = '📋 Copiar Chave Pix'; btn.style.background = ''; }, 3500);
     });
 }
-
+function reloadApp() {
+    const cleanUrl = window.location.pathname + '?v=' + Date.now();
+    window.location.replace(cleanUrl);
+}
 init();
 </script>
 </body>
