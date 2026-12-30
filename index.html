@@ -100,7 +100,9 @@
   </aside>
   <div class="content">
         <div class="player-wrap">
+        <div class="player-wrap">
       <video id="video" controls playsinline webkit-playsinline preload="auto"></video>
+      <iframe id="yt-frame" style="display:none;width:100%;height:100%;border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
       <div id="player-overlay" class="player-overlay">
         <div class="overlay-badge">✨ 100% GRATUITO • ACERVO ABERTO</div>
         <div class="overlay-title">Bem-vindo ao CineTV Aberta</div>
@@ -346,16 +348,23 @@ async function loadTV() {
         list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar canais.</div>';
     }
 }
+const OFFICIAL_DUBBED_MOVIES = [
+    { source: 'youtube', mediaType: 'movies', id: 'yt_nm1', ytId: 'videoseries?list=PL866466F414B46F27', title: '🍿 Filmes Completos Dublados (NetMovies Oficial)', thumb: '', category: '🇧🇷 Filmes Dublados (YouTube Oficial)' },
+    { source: 'avod', mediaType: 'movies', id: 'avod_pluto', url: 'https://' + 'pluto.tv/br/on-demand', title: '🔵 Pluto TV Brasil — Catálogo Gratuito Sob Demanda', thumb: '', category: '🌐 Plataformas AVOD Grátis (Sem Login)' },
+    { source: 'avod', mediaType: 'movies', id: 'avod_runtime', url: 'https://' + 'www.runtime.tv', title: '🟢 Runtime TV — Filmes de Hollywood Dublados Grátis', thumb: '', category: '🌐 Plataformas AVOD Grátis (Sem Login)' },
+    { source: 'avod', mediaType: 'movies', id: 'avod_plex', url: 'https://' + 'watch.plex.tv', title: '🟡 Plex Free Movies — Filmes & Séries Gratuitos', thumb: '', category: '🌐 Plataformas AVOD Grátis (Sem Login)' }
+];
+
 async function loadMovies(append = false) {
     const list = document.getElementById('list');
     if (!append) {
         pageState.movies = 1;
-        list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Buscando filmes e documentários...</div>';
+        list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Carregando motores (Brasil, Hollywood PT/EN, Docs e Dublados)...</div>';
     } else {
         pageState.movies++;
     }
     const pg = pageState.movies;
-               const excludeAsian = 'AND NOT language:("Korean" OR "Japanese" OR "Chinese" OR "Hindi" OR "Tamil" OR "Arabic") AND NOT subject:("Korean" OR "Korea" OR "adult" OR "erotic" OR "xxx")';
+    const excludeAsian = 'AND NOT language:("Korean" OR "Japanese" OR "Chinese" OR "Hindi" OR "Tamil" OR "Arabic") AND NOT subject:("Korean" OR "Korea" OR "adult" OR "erotic" OR "xxx")';
 
     const queries = [
         { q: `(language:"Portuguese" OR subject:"Brazil" OR subject:"Cinema Brasileiro") AND format:(MPEG4 OR h.264) ${excludeAsian} AND mediatype:(movies)`, cat: '🇧🇷 Cinema Brasileiro & Português', rows: 80 },
@@ -363,11 +372,14 @@ async function loadMovies(append = false) {
         { q: `subject:("animation" OR "cartoon" OR "superhero" OR "sci-fi") AND language:"English" AND format:(MPEG4 OR h.264) ${excludeAsian} AND mediatype:(movies)`, cat: '🦸 Animações, Heróis & Sci-Fi', rows: 70 },
         { q: `subject:("documentary" OR "nature" OR "science" OR "history") AND (language:"Portuguese" OR language:"English") AND format:(MPEG4 OR h.264) ${excludeAsian} AND mediatype:(movies)`, cat: '🌍 Documentários (PT/EN)', rows: 70 }
     ];
+
     try {
+        let foundSum = 0;
         const archivePromise = Promise.all(
             queries.map(async item => {
                 const api = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year,subject&sort[]=downloads+desc&rows=${item.rows}&page=${pg}&output=json`;
                 const json = await fetch(api).then(r => r.json());
+                foundSum += (json.response?.numFound || 0);
                 return (json.response?.docs || []).map(m => ({
                     source: 'archive',
                     mediaType: 'movies',
@@ -378,10 +390,11 @@ async function loadMovies(append = false) {
                 }));
             })
         );
+
         let wikiPromise = Promise.resolve([]);
         if (pg === 1) {
             const WIKI_HOST = 'https://' + 'commons.wikimedia.org/w/api.php';
-            const wikiParams = '?action=query&generator=search&gsrsearch=filetype:video+film+OR+documentary&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url|thumburl&iiurlwidth=320&format=json&origin=*';
+            const wikiParams = '?action=query&generator=search&gsrsearch=filetype:video+(film+OR+documentary)+-korea+-korean&gsrnamespace=6&gsrlimit=60&prop=imageinfo&iiprop=url|thumburl&iiurlwidth=320&format=json&origin=*';
             wikiPromise = fetch(WIKI_HOST + wikiParams)
                 .then(r => r.json())
                 .then(data => {
@@ -395,16 +408,18 @@ async function loadMovies(append = false) {
                             url: p.imageinfo[0].url,
                             title: p.title.replace(/^File:/i, '').replace(/\.[^/.]+$/, '').replace(/_/g, ' '),
                             thumb: p.imageinfo[0].thumburl || '',
-                            category: 'Wikimedia Filmes & Docs'
+                            category: '🌍 Documentários (PT/EN)'
                         }));
                 })
                 .catch(() => []);
         }
+
         const [archiveGroups, wikiMovies] = await Promise.all([archivePromise, wikiPromise]);
-        const base = append ? dataCache.movies : [];
+        const base = append ? dataCache.movies : [...OFFICIAL_DUBBED_MOVIES];
         const combined = [...base, ...archiveGroups.flat(), ...wikiMovies];
         const seen = new Set();
         dataCache.movies = combined.filter(m => !seen.has(m.id) && seen.add(m.id));
+        if (!append) totalAvailable.movies = foundSum + wikiMovies.length + OFFICIAL_DUBBED_MOVIES.length;
     } catch (e) {
         if (!append) list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar filmes.</div>';
     }
@@ -420,17 +435,19 @@ async function loadSeries(append = false) {
     }
     const pg = pageState.series;
     const queries = [
-        { q: 'subject:("anime" OR "japanese animation") AND NOT subject:("adult" OR "erotic" OR "hentai" OR "nsfw" OR "xxx") AND mediatype:(movies)', cat: 'Animes', rows: 40 },
-        { q: 'collection:(classic_cartoons) AND mediatype:(movies)', cat: 'Desenhos Clássicos', rows: 40 },
-        { q: 'collection:(classic_tv) AND mediatype:(movies)', cat: 'Séries Clássicas', rows: 40 },
-        { q: 'subject:("science fiction" AND "television") AND mediatype:(movies)', cat: 'Sci-Fi, Mistério & Terror', rows: 35 },
-        { q: 'subject:("documentary" AND ("series" OR "episode" OR "science" OR "nature")) AND mediatype:(movies)', cat: 'Séries Documentais & Ciência', rows: 35 }
+        { q: 'subject:("anime" OR "japanese animation") AND format:(MPEG4 OR h.264) AND NOT subject:("adult" OR "erotic" OR "hentai" OR "nsfw" OR "xxx") AND mediatype:(movies)', cat: 'Animes', rows: 60 },
+        { q: 'collection:(classic_cartoons) AND format:(MPEG4 OR h.264) AND mediatype:(movies)', cat: 'Desenhos Clássicos', rows: 60 },
+        { q: 'collection:(classic_tv) AND format:(MPEG4 OR h.264) AND mediatype:(movies)', cat: 'Séries Clássicas', rows: 60 },
+        { q: 'subject:("science fiction" AND "television") AND format:(MPEG4 OR h.264) AND mediatype:(movies)', cat: 'Sci-Fi, Mistério & Terror', rows: 50 },
+        { q: 'subject:("documentary" AND ("series" OR "episode" OR "science" OR "nature")) AND format:(MPEG4 OR h.264) AND mediatype:(movies)', cat: 'Séries Documentais & Ciência', rows: 50 }
     ];
     try {
+        let foundSeries = 0;
         const resGroups = await Promise.all(
             queries.map(async item => {
                 const url = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year&sort[]=downloads+desc&rows=${item.rows}&page=${pg}&output=json`;
                 const json = await fetch(url).then(r => r.json());
+                foundSeries += (json.response?.numFound || 0);
                 return (json.response?.docs || []).map(doc => ({
                     mediaType: 'series',
                     id: doc.identifier,
@@ -440,6 +457,14 @@ async function loadSeries(append = false) {
                 }));
             })
         );
+        const base = append ? dataCache.series : [];
+        const seen = new Set();
+        dataCache.series = [...base, ...resGroups.flat()].filter(s => !seen.has(s.id) && seen.add(s.id));
+        if (!append) totalAvailable.series = foundSeries;
+    } catch (e) {
+        if (!append) list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao buscar séries.</div>';
+    }
+}
         const base = append ? dataCache.series : [];
         const seen = new Set();
         dataCache.series = [...base, ...resGroups.flat()].filter(s => !seen.has(s.id) && seen.add(s.id));
@@ -560,15 +585,18 @@ async function selectItem(item, el) {
     if (targetType === 'tv') {
         addToHistory({ ...item, mediaType: 'tv' });
         playVideo(item.url, 'hls', item.title);
-    } else if (targetType === 'movies') {
+        } else if (targetType === 'movies') {
         addToHistory({ ...item, mediaType: 'movies' });
-        if (item.source === 'direct' && item.url) playVideo(item.url, 'mp4', item.title);
-        else await playArchiveItem(item.id, item.title);
-    } else if (targetType === 'series') {
-        addToHistory({ ...item, mediaType: 'series' }, item.epIndex ?? null);
-        await loadArchiveEpisodes(item, item.epIndex ?? null);
+        if (item.source === 'youtube' && item.ytId) {
+            playYouTubeEmbed(item.ytId, item.title);
+        } else if (item.source === 'avod' && item.url) {
+            window.open(item.url, '_blank', 'noopener,noreferrer');
+        } else if ((item.source === 'direct' || String(item.id).startsWith('wiki_')) && item.url) {
+            playVideo(item.url, 'mp4', item.title);
+        } else {
+            await playArchiveItem(item.id, item.title);
+        }
     }
-}
 
 async function playArchiveItem(identifier, title) {
     if (document.getElementById('now-title')) {
@@ -697,28 +725,19 @@ function playVideo(url, type, title) {
     playInWeb(url, type, title);
 }
 
-function playInWeb(url, type, title) {
+function playYouTubeEmbed(ytPath, title) {
     const video = document.getElementById('video');
-    if (!video) return;
-    if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
-    if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = type.toUpperCase();
-    showOverlay('hide');
-
+    const ytFrame = document.getElementById('yt-frame');
     if (hls) { hls.destroy(); hls = null; }
-    video.pause();
-    video.removeAttribute('src');
-    video.load();
-
-    const needsProxy = url.startsWith('http://') || url.includes('jmp2.uk');
-    const finalUrl = (needsProxy && location.protocol === 'https:')
-        ? `/api/stream?url=${encodeURIComponent(url)}`
-        : url;
-
-    const setOffline = () => {
-        if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = '⚠️ Offline';
-        if (document.getElementById('now-title')) document.getElementById('now-title').innerText = `${title} (Fora do ar)`;
-        showOverlay('offline', title);
-    };
+    if (video) { video.pause(); video.removeAttribute('src'); video.style.display = 'none'; }
+    showOverlay('hide');
+    if (ytFrame) {
+        ytFrame.style.display = 'block';
+        ytFrame.src = 'https://' + 'https://youtube-nocookie.com' + ytPath + (ytPath.includes('?') ? '&autoplay=1' : '?autoplay=1');
+    }
+    if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
+    if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = 'YOUTUBE OFICIAL';
+}
 
     if (type === 'hls') {
         if (typeof Hls !== 'undefined' && Hls.isSupported()) {
