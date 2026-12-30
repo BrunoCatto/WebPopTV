@@ -294,13 +294,15 @@ function classifyMovie(subjectRaw) {
 
 async function loadTV() {
     const list = document.getElementById('list');
-    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Carregando canais abertos e documentários...</div>';
+    list.innerHTML = '<div style="padding:15px;color:#9ca3af;">Carregando canais abertos, cinema 24h e documentários...</div>';
     try {
         const texts = await Promise.all(
             IPTV_SOURCES.map(url => fetch(url).then(r => r.ok ? r.text() : '').catch(() => ''))
         );
         const seenUrls = new Set();
         const channels = [];
+        const cinemaRegex = /pluto.*(cine|film|movie|ação|acao|comédia|comedia|terror|suspense|drama|romance|clássic|classic)|runtime|netmovies|cindie|filmelier|mytime|movie|cine|film/i;
+
         texts.forEach((text, sourceIdx) => {
             let cur = {};
             for (let l of text.split('\n')) {
@@ -308,19 +310,41 @@ async function loadTV() {
                 if (l.startsWith('#EXTINF:')) {
                     const logo = l.match(/tvg-logo="([^"]*)"/);
                     const grp = l.match(/group-title="([^"]*)"/);
-                    const rawCat = grp ? grp[1] : (sourceIdx === 1 ? 'Documentary' : sourceIdx === 2 ? 'Science' : 'General');
-                    cur = { mediaType: 'tv', title: l.split(',').pop().trim(), thumb: logo ? logo[1] : '', category: translateCategory(rawCat) };
+                    const title = l.split(',').pop().trim();
+                    const rawCat = grp ? grp[1] : (sourceIdx === 1 ? 'Documentary' : sourceIdx === 2 ? 'Science' : 'Movies');
+
+                    // Classifica canais FAST de cinema em uma categoria dedicada em destaque
+                    const isCinema = cinemaRegex.test(title) || sourceIdx === 3;
+                    const finalCategory = isCinema ? '🍿 Cinema 24h (FAST)' : translateCategory(rawCat);
+
+                    cur = {
+                        mediaType: 'tv',
+                        title,
+                        thumb: logo ? logo[1] : '',
+                        category: finalCategory,
+                        isFeatured: isCinema
+                    };
                 } else if (l.startsWith('http')) {
-                    const ok = sourceIdx === 0 || /brazil|brasil|portug|pluto|nasa|smithsonian|nature|science|dw|discovery/i.test(cur.title + ' ' + l);
-                    if (ok && !seenUrls.has(l)) { seenUrls.add(l); cur.url = l; channels.push(cur); }
+                    const isAllowed = sourceIdx === 0 || /brazil|brasil|portug|pluto|runtime|netmovies|cindie|nasa|smithsonian|nature|science|dw/i.test(cur.title + ' ' + l);
+                    if (isAllowed && !seenUrls.has(l)) {
+                        seenUrls.add(l);
+                        cur.url = l;
+                        channels.push(cur);
+                    }
                     cur = {};
                 }
             }
         });
+
+        // Coloca os canais de Cinema 24h em destaque no topo da lista
+        channels.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+
         dataCache.tv = channels;
         populateCategories();
         renderList();
-    } catch (e) { list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar canais.</div>'; }
+    } catch (e) {
+        list.innerHTML = '<div style="padding:15px;color:#fca5a5;">Erro ao carregar canais.</div>';
+    }
 }
 async function loadMovies(append = false) {
     const list = document.getElementById('list');
@@ -331,11 +355,11 @@ async function loadMovies(append = false) {
         pageState.movies++;
     }
     const pg = pageState.movies;
-    const queries = [
-        { q: 'collection:(feature_films) AND NOT subject:("adult" OR "erotic" OR "xxx") AND mediatype:(movies)', cat: null, rows: 60 },
-        { q: '(subject:"Brazil" OR subject:"Portuguese" OR language:"Portuguese") AND mediatype:(movies)', cat: 'Acervo Brasil & Português', rows: 40 },
-        { q: 'collection:(nasa) AND mediatype:(movies)', cat: 'Espaço & Ciência (NASA)', rows: 35 },
-        { q: 'subject:("documentary" OR "wildlife" OR "ocean" OR "nature") AND mediatype:(movies)', cat: 'Documentários & Natureza', rows: 45 }
+            const queries = [
+        { q: 'year:[2022 TO 2026] AND format:(MPEG4 OR h.264) AND NOT subject:("adult" OR "erotic" OR "xxx") AND mediatype:(movies)', cat: '🎬 Produções Recentes (2022–2026)', rows: 80 },
+        { q: 'collection:(feature_films) AND format:(MPEG4 OR h.264) AND NOT subject:("adult" OR "erotic" OR "xxx") AND mediatype:(movies)', cat: null, rows: 80 },
+        { q: '(subject:"Brazil" OR subject:"Portuguese" OR language:"Portuguese") AND format:(MPEG4 OR h.264) AND mediatype:(movies)', cat: 'Acervo Brasil & Português', rows: 60 },
+        { q: 'subject:("documentary" OR "wildlife" OR "ocean" OR "nature") AND year:[2020 TO 2026] AND format:(MPEG4 OR h.264) AND mediatype:(movies)', cat: 'Documentários Recentes', rows: 60 }
     ];
     try {
         const archivePromise = Promise.all(
