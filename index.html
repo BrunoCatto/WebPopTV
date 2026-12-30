@@ -718,19 +718,32 @@ function playVideo(url, type, title) {
     playInWeb(url, type, title);
 }
 
-function playYouTubeEmbed(ytPath, title) {
+function playInWeb(url, type, title) {
     const video = document.getElementById('video');
     const ytFrame = document.getElementById('yt-frame');
-    if (hls) { hls.destroy(); hls = null; }
-    if (video) { video.pause(); video.removeAttribute('src'); video.style.display = 'none'; }
-    showOverlay('hide');
-    if (ytFrame) {
-        ytFrame.style.display = 'block';
-        ytFrame.src = 'https://' + 'https://youtube-nocookie.com' + ytPath + (ytPath.includes('?') ? '&autoplay=1' : '?autoplay=1');
-    }
+    if (ytFrame) { ytFrame.style.display = 'none'; ytFrame.src = ''; }
+    if (!video) return;
+    video.style.display = 'block';
+
     if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
-    if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = 'YOUTUBE OFICIAL';
-}
+    if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = type.toUpperCase();
+    showOverlay('hide');
+
+    if (hls) { hls.destroy(); hls = null; }
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+
+    const needsProxy = url.startsWith('http://') || url.includes('jmp2.uk');
+    const finalUrl = (needsProxy && location.protocol === 'https:')
+        ? `/api/stream?url=${encodeURIComponent(url)}`
+        : url;
+
+    const setOffline = () => {
+        if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = '⚠️ Offline';
+        if (document.getElementById('now-title')) document.getElementById('now-title').innerText = `${title} (Fora do ar)`;
+        showOverlay('offline', title);
+    };
 
     if (type === 'hls') {
         if (typeof Hls !== 'undefined' && Hls.isSupported()) {
@@ -764,6 +777,20 @@ function playYouTubeEmbed(ytPath, title) {
         video.onerror = setOffline;
         video.play().catch(() => {});
     }
+}
+
+function playYouTubeEmbed(ytPath, title) {
+    const video = document.getElementById('video');
+    const ytFrame = document.getElementById('yt-frame');
+    if (hls) { hls.destroy(); hls = null; }
+    if (video) { video.pause(); video.removeAttribute('src'); video.style.display = 'none'; }
+    showOverlay('hide');
+    if (ytFrame) {
+        ytFrame.style.display = 'block';
+        ytFrame.src = 'https://' + 'https://youtube-nocookie.com' + ytPath + (ytPath.includes('?') ? '&autoplay=1' : '?autoplay=1');
+    }
+    if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
+    if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = 'YOUTUBE OFICIAL';
 }
 
 function setupRemoteControl() {
