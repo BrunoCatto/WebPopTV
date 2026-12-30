@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CineTV Aberta - TV, Filmes e Séries Grátis</title>
-<script id="hls-lib"></script>
+<script src="https://cloudflare.com"></script>
 <script>
   document.getElementById('hls-lib').src = 'https://' + 'https://cloudflare.com';
 </script>
@@ -666,7 +666,6 @@ function playInWeb(url, type, title) {
     video.removeAttribute('src');
     video.load();
 
-    const isAndroid = /Android/i.test(navigator.userAgent);
     const needsProxy = url.startsWith('http://') || url.includes('jmp2.uk');
     const finalUrl = (needsProxy && location.protocol === 'https:')
         ? `/api/stream?url=${encodeURIComponent(url)}`
@@ -678,43 +677,39 @@ function playInWeb(url, type, title) {
         showOverlay('offline', title);
     };
 
-    // No Android (WebView / APK), prioriza o reprodutor nativo do sistema para .m3u8 e .mp4
-    if (isAndroid && video.canPlayType('application/vnd.apple.mpegurl') && type === 'hls') {
-        video.src = finalUrl;
-        video.onerror = () => {
-            // Se falhar no nativo, tenta via HLS.js
-            if (typeof Hls !== 'undefined' && Hls.isSupported()) {
-                hls = new Hls();
-                hls.loadSource(finalUrl);
-                hls.attachMedia(video);
-                hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-                hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) setOffline(); });
-            } else {
-                setOffline();
-            }
-        };
-        video.play().catch(() => {});
-        return;
-    }
-
-    if (type === 'hls' && typeof Hls !== 'undefined' && Hls.isSupported()) {
-        hls = new Hls({ enableWorker: false });
-        hls.loadSource(finalUrl);
-        hls.attachMedia(video);
-        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-        hls.on(Hls.Events.ERROR, (e, data) => {
-            if (data.fatal) {
-                if (!finalUrl.startsWith('/api/stream')) {
-                    hls.destroy();
-                    hls = new Hls({ enableWorker: false });
-                    hls.loadSource(`/api/stream?url=${encodeURIComponent(url)}`);
-                    hls.attachMedia(video);
-                    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
-                    hls.on(Hls.Events.ERROR, (e2, d2) => { if (d2.fatal) setOffline(); });
-                } else {
-                    setOffline();
+    if (type === 'hls') {
+        if (typeof Hls !== 'undefined' && Hls.isSupported()) {
+            hls = new Hls({ enableWorker: false });
+            hls.loadSource(finalUrl);
+            hls.attachMedia(video);
+            hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+            hls.on(Hls.Events.ERROR, (e, data) => {
+                if (data.fatal) {
+                    if (!finalUrl.startsWith('/api/stream')) {
+                        hls.destroy();
+                        hls = new Hls({ enableWorker: false });
+                        hls.loadSource(`/api/stream?url=${encodeURIComponent(url)}`);
+                        hls.attachMedia(video);
+                        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+                        hls.on(Hls.Events.ERROR, (e2, d2) => { if (d2.fatal) setOffline(); });
+                    } else {
+                        setOffline();
+                    }
                 }
-            }
+            });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+            video.src = finalUrl;
+            video.onerror = setOffline;
+            video.play().catch(() => {});
+        } else {
+            setOffline();
+        }
+    } else {
+        video.src = finalUrl;
+        video.onerror = setOffline;
+        video.play().catch(() => {});
+    }
+}
         });
     } else {
         video.src = finalUrl;
