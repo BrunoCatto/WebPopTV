@@ -578,7 +578,7 @@ async function selectItem(item, el) {
     if (targetType === 'tv') {
         addToHistory({ ...item, mediaType: 'tv' });
         playVideo(item.url, 'hls', item.title);
-        } else if (targetType === 'movies') {
+    } else if (targetType === 'movies') {
         addToHistory({ ...item, mediaType: 'movies' });
         if (item.source === 'youtube' && item.ytId) {
             playYouTubeEmbed(item.ytId, item.title);
@@ -589,7 +589,11 @@ async function selectItem(item, el) {
         } else {
             await playArchiveItem(item.id, item.title);
         }
+    } else if (targetType === 'series') {
+        addToHistory({ ...item, mediaType: 'series' }, item.epIndex ?? null);
+        await loadArchiveEpisodes(item, item.epIndex ?? null);
     }
+}
 
 async function playArchiveItem(identifier, title) {
     if (document.getElementById('now-title')) {
@@ -699,6 +703,7 @@ function launchCurrentInExternal() {
 }
 
 function playVideo(url, type, title) {
+
     currentStream = { url, type, title };
     const extBtn = document.getElementById('btn-launch-ext');
     if (extBtn) extBtn.style.display = 'inline-block';
