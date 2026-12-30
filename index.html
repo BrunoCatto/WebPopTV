@@ -494,9 +494,11 @@ function showOverlay(mode, title = '') {
     if (!ov) return;
     if (mode === 'hide') { ov.style.display = 'none'; return; }
     ov.style.display = 'flex';
-    if (mode === 'offline') {
-        ov.innerHTML = `<div style="font-size:2.2rem;margin-bottom:8px;">📡❌</div><div class="overlay-badge" style="color:#fca5a5;border-color:#ef4444;background:rgba(239,68,68,.15);">SINAL INDISPONÍVEL</div><div class="overlay-title" style="font-size:1.35rem;">${title}</div><div class="overlay-sub">Este canal está fora do ar na fonte ou bloqueado no navegador. Tente abrir no app externo:</div><div class="overlay-actions"><button type="button" class="overlay-btn primary" onclick="launchExternalPlayer(currentStream.url, currentStream.title, 'vlc')">🟠 Abrir no VLC</button><button type="button" class="overlay-btn" onclick="launchExternalPlayer(currentStream.url, currentStream.title, 'mx')">🔵 Abrir no MX Player</button></div>`;
-    } else if (mode === 'external') {
+       if (mode === 'offline') {
+        const tgUrl = 'https://' + 't.me/BrunoCatto';
+        ov.innerHTML = `<div style="font-size:2.2rem;margin-bottom:8px;">📡❌</div><div class="overlay-badge" style="color:#fca5a5;border-color:#ef4444;background:rgba(239,68,68,.15);">SINAL INDISPONÍVEL</div><div class="overlay-title" style="font-size:1.35rem;">${title}</div><div class="overlay-sub">Este canal está fora do ar na fonte ou bloqueado no navegador. Tente abrir no app externo:</div><div class="overlay-actions"><button type="button" class="overlay-btn primary" onclick="launchExternalPlayer(currentStream.url, currentStream.title, 'vlc')">🟠 Abrir no VLC</button><button type="button" class="overlay-btn" onclick="launchExternalPlayer(currentStream.url, currentStream.title, 'mx')">🔵 Abrir no MX Player</button></div><div style="margin-top:16px;font-size:.82rem;color:#9ca3af;">Reportar canal fora do ar: <a href="${tgUrl}" target="_blank" rel="noopener noreferrer" style="color:#34d399;font-weight:700;text-decoration:none;">@BrunoCatto</a></div>`;
+    }
+ else if (mode === 'external') {
         ov.innerHTML = `<div style="font-size:2.2rem;margin-bottom:8px;">📲🎬</div><div class="overlay-badge">ABRINDO PLAYER EXTERNO</div><div class="overlay-title" style="font-size:1.4rem;">${title}</div><div class="overlay-sub">Enviando sinal para o aplicativo selecionado. Caso não abra, use os botões abaixo:</div><div class="overlay-actions"><button type="button" class="overlay-btn primary" onclick="launchExternalPlayer(currentStream.url, currentStream.title, getSavedPlayer())">🔄 Tentar Novamente</button><button type="button" class="overlay-btn" onclick="playInWeb(currentStream.url, currentStream.type, currentStream.title)">🌐 Reproduzir no Site</button></div>`;
     }
 }
