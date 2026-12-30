@@ -773,14 +773,14 @@ async function selectItem(item, el) {
     if (targetType === 'tv') {
         addToHistory({ ...item, mediaType: 'tv' });
         playVideo(item.url, 'hls', item.title);
-    } else if (targetType === 'movies') {
+       } else if (targetType === 'movies') {
         addToHistory({ ...item, mediaType: 'movies' });
-        await playArchiveItem(item.id, item.title);
-    } else if (targetType === 'series') {
-        addToHistory({ ...item, mediaType: 'series' }, item.epIndex ?? null);
-        await loadArchiveEpisodes(item, item.epIndex ?? null);
+        if (item.source === 'direct' && item.url) {
+            playVideo(item.url, 'mp4', item.title);
+        } else {
+            await playArchiveItem(item.id, item.title);
+        }
     }
-}
 
 async function playArchiveItem(identifier, title) {
     document.getElementById('now-title').innerText = `Buscando vídeo: ${title}...`;
