@@ -120,10 +120,11 @@
       </div>
     </div>
     <div class="now-bar">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span class="status-badge" id="status-badge">PRONTO</span>
-        <strong id="now-title">Selecione um canal, filme ou série</strong>
+            <div style="display:flex;gap:8px;align-items:center;">
+        <button id="btn-show-eps" class="btn-settings" style="display:none;" onclick="document.getElementById('episodes-box').style.display='flex'">📋 Episódios</button>
+        <button id="btn-launch-ext" class="btn-settings" style="display:none;" onclick="launchCurrentInExternal()">📲 Abrir no App Externo</button>
       </div>
+
       <div style="font-size:.75rem;color:#9ca3af;">Atalhos TV: Ch+/Ch- (Trocar Canal) • F (Tela Cheia) • M (Mudo)</div>
       <button id="btn-launch-ext" class="btn-settings" style="display:none;" onclick="launchCurrentInExternal()">📲 Abrir no App Externo</button>
     </div>
