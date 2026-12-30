@@ -265,6 +265,8 @@ async function switchTab(tab, btn) {
     document.getElementById('search').value = '';
     document.getElementById('episodes-box').style.display = tab === 'series' ? 'flex' : 'none';
     document.getElementById('btn-clear-hist').style.display = tab === 'history' ? 'inline-block' : 'none';
+    const epsBtn = document.getElementById('btn-show-eps');
+    if (epsBtn) epsBtn.style.display = 'none';
     if (tab === 'tv' && !dataCache.tv.length) await loadTV();
     else if (tab === 'movies' && !dataCache.movies.length) await loadMovies(false);
     else if (tab === 'series' && !dataCache.series.length) await loadSeries(false);
