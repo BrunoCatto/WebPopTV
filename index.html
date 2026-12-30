@@ -570,7 +570,6 @@ async function loadMovies() {
     ];
 
     try {
-        // 1. Busca todas as coleções do Internet Archive em paralelo
         const archivePromise = Promise.all(
             archiveQueries.map(async item => {
                 const api = `${ARCHIVE}/advancedsearch.php?q=${encodeURIComponent(item.q)}&fl[]=identifier,title,year,subject&sort[]=downloads+desc&rows=${item.rows}&page=1&output=json`;
@@ -587,9 +586,10 @@ async function loadMovies() {
             })
         );
 
-        // 2. Busca filmes e documentários diretos na API do Wikimedia Commons
-        const wikiApi = 'https://wikimedia.org|thumburl&iiurlwidth=320&format=json&origin=*';
-        const wikiPromise = fetch(wikiApi)
+        const WIKI_HOST = 'https://' + 'commons.wikimedia.org/w/api.php';
+        const wikiParams = '?action=query&generator=search&gsrsearch=filetype:video+film+OR+documentary&gsrnamespace=6&gsrlimit=50&prop=imageinfo&iiprop=url|thumburl&iiurlwidth=320&format=json&origin=*';
+        
+        const wikiPromise = fetch(WIKI_HOST + wikiParams)
             .then(r => r.json())
             .then(data => {
                 const pages = Object.values(data.query?.pages || {});
@@ -609,7 +609,6 @@ async function loadMovies() {
 
         const [archiveGroups, wikiMovies] = await Promise.all([archivePromise, wikiPromise]);
 
-        // Junta tudo sem apagar o que já existia e remove duplicados
         const combined = [...archiveGroups.flat(), ...wikiMovies];
         const seen = new Set();
         dataCache.movies = combined.filter(m => !seen.has(m.id) && seen.add(m.id));
