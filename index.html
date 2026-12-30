@@ -127,10 +127,13 @@
       <div style="font-size:.75rem;color:#9ca3af;">Atalhos TV: Ch+/Ch- (Trocar Canal) • F (Tela Cheia) • M (Mudo)</div>
       <button id="btn-launch-ext" class="btn-settings" style="display:none;" onclick="launchCurrentInExternal()">📲 Abrir no App Externo</button>
     </div>
-    <div id="episodes-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 id="series-title-text">Episódios</h3>
-        <span class="status-badge" id="ep-total-badge">0 eps</span>
+        <div id="episodes-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 id="series-title-text" style="font-size:1rem;">Episódios</h3>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="status-badge" id="ep-total-badge">0 eps</span>
+          <button type="button" class="btn-settings" onclick="document.getElementById('episodes-box').style.display='none'" style="padding:4px 10px;background:#ef4444;border-color:#ef4444;color:#fff;">✖ Fechar</button>
+        </div>
       </div>
       <div id="ep-grid"></div>
     </div>
@@ -569,15 +572,17 @@ async function loadArchiveEpisodes(series, autoPlayEpIdx = null) {
             btn.type = 'button'; btn.className = 'ep-btn';
             const cleanName = (f.title || f.name.replace(/\.[^/.]+$/, '').replace(/_/g, ' ')).trim();
             btn.innerHTML = `<div style="font-size:.75rem;color:#10b981;font-weight:bold;">Episódio ${idx + 1}</div><div style="font-size:.84rem;margin-top:3px;">${cleanName}</div>`;
-            btn.onclick = () => {
+                        btn.onclick = () => {
                 document.querySelectorAll('.ep-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active'); showOverlay('hide');
+                btn.classList.add('active');
+                showOverlay('hide');
                 addToHistory({ ...series, mediaType: 'series' }, idx, cleanName);
                 playVideo(ARCHIVE + '/download/' + series.id + '/' + encodeURIComponent(f.name), 'mp4', `${series.title} - Ep. ${idx + 1}`);
+                if (window.innerWidth <= 768) {
+                    box.style.display = 'none';
+                    document.getElementById('video').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
             };
-            grid.appendChild(btn);
-            if (autoPlayEpIdx !== null && idx === autoPlayEpIdx) targetBtn = btn;
-        });
         if (targetBtn) { targetBtn.click(); targetBtn.scrollIntoView({ block: 'center' }); }
     } catch (e) { grid.innerHTML = '<div style="color:#fca5a5;padding:10px;">Erro ao listar episódios.</div>'; }
 }
