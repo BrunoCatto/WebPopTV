@@ -141,18 +141,14 @@
   ::-webkit-scrollbar-thumb:hover { background: #10b981; }
 </style>
 
-   /* Garante que o botão de Atualizar e Apoiar continuem visíveis no topo do celular */
-  header button:not(.nav-btn),
-  .topbar button:not(.nav-btn),
-  #btn-refresh,
-  .btn-refresh {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    position: static !important;
-    padding: 6px 10px !important;
-    font-size: 0.78rem !important;
-    z-index: 9995 !important;
+<style id="cinetv-mobile-netflix">
+@media (max-width: 768px) {
+  html, body {
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-bottom: 72px !important;
   }
 
   /* Libera a altura dos contêineres principais para o catálogo expandir */
@@ -161,6 +157,16 @@
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;
+  }
+
+  /* Cabeçalho superior no celular: mantém Logo + Atualizar + Apoiar visíveis */
+  header, .topbar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding: 8px 10px !important;
   }
 
   /* Barra de abas fixa no rodapé (estilo App) */
@@ -184,7 +190,19 @@
     text-align: center !important;
   }
 
-  /* Esconde a coluna/área inteira do player enquanto navega no catálogo */
+  /* Mantém o botão Atualizar e Apoiar visíveis no topo do celular */
+  header button:not(.nav-btn),
+  .topbar button:not(.nav-btn),
+  .btn-settings {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: static !important;
+    padding: 5px 8px !important;
+    font-size: 0.74rem !important;
+  }
+
+  /* Esconde a coluna inteira do player enquanto navega no catálogo */
   body:not(.mobile-player-open) .player-section,
   body:not(.mobile-player-open) .player-col,
   body:not(.mobile-player-open) .player-wrap,
