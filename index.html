@@ -648,10 +648,13 @@ async function selectItem(item, el) {
     if (el) el.classList.add('active');
     showOverlay('hide');
     const targetType = item.mediaType || currentTab;
+
     if (targetType === 'tv') {
         addToHistory({ ...item, mediaType: 'tv' });
         if (item.source === 'youtube' && item.ytId) {
             playYouTubeEmbed(item.ytId, item.title);
+        } else if (item.source === 'avod' && item.url) {
+            showExternalRedirectCard(item);
         } else {
             playVideo(item.url, 'hls', item.title);
         }
@@ -672,6 +675,36 @@ async function selectItem(item, el) {
     }
 }
 
+function showExternalRedirectCard(item) {
+    if (typeof stopAllPlayers === 'function') stopAllPlayers();
+
+    let extBox = document.getElementById('ext-redirect-box');
+    const container = document.getElementById('yt-embed-box')?.parentElement || document.querySelector('.player-wrap');
+    if (!container) {
+        window.open(item.url, '_blank', 'noopener,noreferrer');
+        return;
+    }
+
+    if (!extBox) {
+        extBox = document.createElement('div');
+        extBox.id = 'ext-redirect-box';
+        extBox.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#0f172a;z-index:20;';
+        container.appendChild(extBox);
+    }
+
+    extBox.style.display = 'flex';
+    extBox.innerHTML = `
+        <div style="font-size:1.1rem;font-weight:700;color:#fff;">📺 ${item.title}</div>
+        <p style="font-size:.88rem;color:#94a3b8;max-width:420px;margin:0;">
+            Por restrição de direitos de transmissão (LiveMode), este canal oficial abre diretamente no aplicativo ou site do YouTube.
+        </p>
+        <a href="${item.url}" target="_blank" rel="noopener noreferrer" 
+           style="background:#ef4444;color:#fff;padding:10px 20px;border-radius:8px;font-weight:700;text-decoration:none;">
+           ↗ Assistir Agora no YouTube
+        </a>
+    `;
+}
+  
 async function playArchiveItem(identifier, title) {
     if (document.getElementById('now-title')) {
         document.getElementById('now-title').innerText = `Buscando vídeo: ${title}...`;
