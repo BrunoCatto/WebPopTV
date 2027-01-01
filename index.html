@@ -1072,73 +1072,28 @@ function playYouTubeEmbed(ytPath, title) {
     const video = document.getElementById('video');
     const ytFrame = document.getElementById('yt-frame');
     const extBtn = document.getElementById('btn-launch-ext');
+    const extBox = document.getElementById('ext-redirect-box');
     if (extBtn) extBtn.style.display = 'none';
+    if (extBox) extBox.style.display = 'none';
 
     if (hls) { hls.destroy(); hls = null; }
     if (video) { video.pause(); video.removeAttribute('src'); video.style.display = 'none'; }
     showOverlay('hide');
     if (ytFrame) {
+        ytFrame.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
+        ytFrame.setAttribute('allowfullscreen', 'true');
+        ytFrame.allowFullscreen = true;
         ytFrame.style.display = 'block';
-        // Remove barras iniciais e garante que "/embed/" sempre esteja presente
+
         let cleanPath = ytPath.replace(/^\/+/, '');
         if (!cleanPath.startsWith('embed/')) {
             cleanPath = 'embed/' + cleanPath;
         }
-        ytFrame.src = 'https://youtube.com/' + cleanPath + (cleanPath.includes('?') ? '&autoplay=1&rel=0' : '?autoplay=1&rel=0');
+        ytFrame.src = 'https://www.' + 'youtube.com/' + cleanPath + (cleanPath.includes('?') ? '&autoplay=1&rel=0&fs=1' : '?autoplay=1&rel=0&fs=1');
     }
     if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
     if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = 'YOUTUBE OFICIAL';
 }
-
-function setupRemoteControl() {
-    document.addEventListener('keydown', (e) => {
-        const video = document.getElementById('video');
-        if (e.key === 'Escape' || (e.key === 'Backspace' && document.activeElement.tagName !== 'INPUT')) {
-            if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); e.preventDefault(); return; }
-            if (document.getElementById('settings-modal').style.display === 'flex') { closeSettingsModal(); e.preventDefault(); return; }
-            if (document.getElementById('donate-modal').style.display === 'flex') { closeDonateModal(); e.preventDefault(); return; }
-        }
-        if ((e.key === 'f' || e.key === 'F') && document.activeElement.tagName !== 'INPUT') {
-            if (!document.fullscreenElement) video.requestFullscreen().catch(() => {});
-            else document.exitFullscreen().catch(() => {});
-            e.preventDefault(); return;
-        }
-        if ((e.key === 'm' || e.key === 'M') && document.activeElement.tagName !== 'INPUT') {
-            video.muted = !video.muted; e.preventDefault(); return;
-        }
-        if (e.key === 'PageUp' || e.key === 'PageDown' || e.key === 'ChannelUp' || e.key === 'ChannelDown') {
-            const activeCard = document.querySelector('#list .item-card.active');
-            const next = (e.key === 'PageDown' || e.key === 'ChannelDown')
-                ? (activeCard ? activeCard.nextElementSibling : document.querySelector('#list .item-card'))
-                : (activeCard ? activeCard.previousElementSibling : null);
-            if (next && next.classList.contains('item-card')) { next.click(); next.focus(); next.scrollIntoView({ block: 'nearest' }); }
-            e.preventDefault(); return;
-        }
-        const active = document.activeElement;
-        if (!active || active === document.body) return;
-        if (e.key === 'Enter' && (active.classList.contains('item-card') || active.classList.contains('ep-btn'))) {
-            active.click(); e.preventDefault(); return;
-        }
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            if (active.classList.contains('item-card') || active.classList.contains('ep-btn')) {
-                const sib = e.key === 'ArrowDown' ? active.nextElementSibling : active.previousElementSibling;
-                if (sib) { sib.focus(); sib.scrollIntoView({ block: 'nearest' }); e.preventDefault(); }
-            } else if (active.classList.contains('nav-btn') && e.key === 'ArrowDown') {
-                const first = document.querySelector('#list .item-card');
-                if (first) { first.focus(); e.preventDefault(); }
-            }
-        } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-            if (active.classList.contains('nav-btn')) {
-                const sib = e.key === 'ArrowRight' ? active.nextElementSibling : active.previousElementSibling;
-                if (sib && sib.classList.contains('nav-btn')) { sib.focus(); e.preventDefault(); }
-            } else if (active.classList.contains('item-card') && e.key === 'ArrowRight') {
-                const epBox = document.getElementById('episodes-box');
-                const target = (epBox && epBox.style.display === 'flex') ? epBox.querySelector('.ep-btn') : video;
-                if (target) { target.focus(); e.preventDefault(); }
-            } else if (active.classList.contains('ep-btn') && e.key === 'ArrowLeft') {
-                const card = document.querySelector('#list .item-card.active') || document.querySelector('#list .item-card');
-                if (card) { card.focus(); e.preventDefault(); }
-            }
         }
     });
 }
