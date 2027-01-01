@@ -1560,6 +1560,56 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     }, true);
 });
+
+  // ==========================================
+// TELA CHEIA COM ROTAÇÃO AUTOMÁTICA (LANDSCAPE)
+// ==========================================
+function toggleSmartFullscreen() {
+    const playerWrap = document.querySelector('.player-wrap');
+    if (!playerWrap) return;
+
+    if (!document.fullscreenElement) {
+        const req = playerWrap.requestFullscreen || playerWrap.webkitRequestFullscreen;
+        if (req) {
+            req.call(playerWrap).then(() => {
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(() => {});
+                }
+            }).catch(() => {});
+        }
+    } else {
+        if (screen.orientation && screen.orientation.unlock) {
+            try { screen.orientation.unlock(); } catch (e) {}
+        }
+        if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+        }
+    }
+}
+
+// Destrava a rotação automaticamente quando o usuário sair da tela cheia
+document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+    }
+});
+
+// Cria/conecta o botão "⛶ Tela Cheia" na barra inferior (.now-bar) no celular
+window.addEventListener('DOMContentLoaded', () => {
+    const nowBar = document.querySelector('.now-bar');
+    const barTarget = nowBar ? (nowBar.querySelector('div') || nowBar) : null;
+    if (barTarget && !document.getElementById('btn-smart-fs')) {
+        const fsBtn = document.createElement('button');
+        fsBtn.id = 'btn-smart-fs';
+        fsBtn.type = 'button';
+        fsBtn.className = 'btn-settings';
+        fsBtn.style.cssText = 'background:#10b981;color:#052e16;border-color:#10b981;font-weight:700;';
+        fsBtn.innerText = '⛶ Tela Cheia';
+        fsBtn.onclick = toggleSmartFullscreen;
+        barTarget.appendChild(fsBtn);
+    }
+});
+  
 </script>
 </body>
 </html>
