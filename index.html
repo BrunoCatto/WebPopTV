@@ -1472,18 +1472,62 @@ window.addEventListener('DOMContentLoaded', () => {
 // ==========================================
 // ABRIR E FECHAR PLAYER SOB DEMANDA NO CELULAR
 // ==========================================
-function closeMobilePlayer() {
+// ==========================================
+// ABRIR/FECHAR PLAYER + BOTÃO VOLTAR DO CELULAR
+// ==========================================
+function openMobilePlayer() {
+    if (window.innerWidth > 768) return;
+    if (!document.body.classList.contains('mobile-player-open')) {
+        document.body.classList.add('mobile-player-open');
+        history.pushState({ cinetvPlayer: true }, '');
+    }
+}
+
+function closeMobilePlayer(fromBackButton = false) {
+    if (!document.body.classList.contains('mobile-player-open')) return;
     document.body.classList.remove('mobile-player-open');
+
     const vid = document.getElementById('video');
     const yt = document.getElementById('yt-frame');
     if (vid) vid.pause();
     if (yt) yt.src = 'about:blank';
+
+    if (!fromBackButton && history.state && history.state.cinetvPlayer) {
+        history.back();
+    }
 }
+
+window.addEventListener('popstate', () => {
+    if (document.body.classList.contains('mobile-player-open')) {
+        closeMobilePlayer(true);
+    }
+});
 
 window.addEventListener('DOMContentLoaded', () => {
     if (window.innerWidth > 768) return;
 
-    // Pausa o autoplay inicial no celular para exibir o catálogo limpo primeiro
+    // 1. Mantém Atualizar e Apoiar visíveis no topo do celular
+    const topHeader = document.querySelector('header, .topbar');
+    if (topHeader) {
+        let mobileActions = document.getElementById('mobile-top-actions');
+        if (!mobileActions) {
+            mobileActions = document.createElement('div');
+            mobileActions.id = 'mobile-top-actions';
+            mobileActions.style.cssText = 'display:flex;align-items:center;gap:6px;margin-left:auto;';
+            topHeader.appendChild(mobileActions);
+        }
+
+        const buttons = Array.from(document.querySelectorAll('header button, .topbar button'));
+        buttons.forEach(btn => {
+            const txt = btn.textContent || '';
+            if (txt.includes('Atualizar') || txt.includes('Apoiar') || txt.includes('🔄') || txt.includes('💛')) {
+                btn.style.cssText = 'display:inline-flex !important;align-items:center;gap:4px;padding:5px 9px;font-size:.75rem;border-radius:8px;white-space:nowrap;';
+                mobileActions.appendChild(btn);
+            }
+        });
+    }
+
+    // 2. Pausa o autoplay inicial para mostrar a grade limpa primeiro
     setTimeout(() => {
         if (!document.body.classList.contains('mobile-player-open')) {
             const vid = document.getElementById('video');
@@ -1493,61 +1537,29 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     }, 350);
 
-   window.addEventListener('DOMContentLoaded', () => {
-    if (window.innerWidth > 768) return;
-
-    const topHeader = document.querySelector('header, .topbar');
-    const refreshBtn = Array.from(document.querySelectorAll('button')).find(b =>
-        (b.textContent || '').includes('Atualizar') ||
-        (b.title || '').includes('Atualizar') ||
-        (b.textContent || '').includes('🔄') ||
-        (b.getAttribute('onclick') || '').includes('reload') ||
-        (b.getAttribute('onclick') || '').includes('init')
-    );
-
-    if (topHeader && refreshBtn) {
-        refreshBtn.style.cssText = 'display:inline-flex !important;align-items:center;gap:4px;padding:6px 10px;font-size:.78rem;border-radius:8px;';
-        topHeader.appendChild(refreshBtn);
+    // 3. Adiciona o botão "✕ Fechar" na barra inferior do player (.now-bar)
+    const nowBar = document.querySelector('.now-bar');
+    const barTarget = nowBar ? (nowBar.querySelector('div') || nowBar) : null;
+    if (barTarget && !document.getElementById('btn-close-mobile-player')) {
+        const closeBtn = document.createElement('button');
+        closeBtn.id = 'btn-close-mobile-player';
+        closeBtn.type = 'button';
+        closeBtn.className = 'btn-settings';
+        closeBtn.style.cssText = 'background:#ef4444;color:#fff;border-color:#ef4444;font-weight:700;';
+        closeBtn.innerText = '✕ Fechar';
+        closeBtn.onclick = () => closeMobilePlayer(false);
+        barTarget.prepend(closeBtn);
     }
-});
 
-       // Abre o player somente quando o usuário clicar/tocar em um canal ou chip
+    // 4. Abre o player em tela cheia ao tocar em qualquer card, chip ou episódio
     document.addEventListener('click', (e) => {
         if (window.innerWidth > 768) return;
         const clickedItem = e.target.closest('.item-card, #featured-chips button, .ep-btn');
         if (clickedItem && !e.target.closest('.fav-btn')) {
-            document.body.classList.add('mobile-player-open');
+            openMobilePlayer();
         }
     }, true);
 });
-
-// ==========================================
-// GARANTE ATUALIZAR E APOIAR NO TOPO NO CELULAR
-// ==========================================
-window.addEventListener('DOMContentLoaded', () => {
-    if (window.innerWidth > 768) return;
-
-    const topHeader = document.querySelector('header, .topbar');
-    if (!topHeader) return;
-
-    let mobileActions = document.getElementById('mobile-top-actions');
-    if (!mobileActions) {
-        mobileActions = document.createElement('div');
-        mobileActions.id = 'mobile-top-actions';
-        mobileActions.style.cssText = 'display:flex;align-items:center;gap:6px;margin-left:auto;';
-        topHeader.appendChild(mobileActions);
-    }
-
-    const buttons = Array.from(document.querySelectorAll('header button, .topbar button'));
-    buttons.forEach(btn => {
-        const txt = btn.textContent || '';
-        if (txt.includes('Atualizar') || txt.includes('Apoiar') || txt.includes('🔄') || txt.includes('💛')) {
-            btn.style.cssText = 'display:inline-flex !important;align-items:center;gap:4px;padding:5px 9px;font-size:.75rem;border-radius:8px;white-space:nowrap;';
-            mobileActions.appendChild(btn);
-        }
-    });
-});
-  
 </script>
 </body>
 </html>
