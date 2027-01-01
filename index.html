@@ -151,7 +151,7 @@
     padding-bottom: 72px !important;
   }
 
-  /* Libera a altura dos contêineres principais para o catálogo expandir */
+  /* Libera os contêineres principais sem afetar o PC */
   .main, .layout, .container, .app-body, main {
     display: block !important;
     height: auto !important;
@@ -159,23 +159,43 @@
     overflow: visible !important;
   }
 
-  /* Cabeçalho superior no celular: mantém Logo + Atualizar + Apoiar visíveis */
+  /* Cabeçalho superior no celular */
   header, .topbar {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 6px !important;
     padding: 8px 10px !important;
+    gap: 8px !important;
   }
 
-  /* Barra de abas fixa no rodapé (estilo App) */
-  header nav, .topbar nav, .nav-tabs {
+  /* Garante que Atualizar e Apoiar no topo fiquem sempre visíveis */
+  #mobile-top-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-left: auto !important;
+    flex-shrink: 0 !important;
+  }
+  #mobile-top-actions button {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 6px 10px !important;
+    font-size: 0.76rem !important;
+    border-radius: 8px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Barra de abas fixa no rodapé */
+  .nav-tabs {
     position: fixed !important;
     bottom: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    background: rgba(9, 13, 22, 0.96) !important;
+    background: rgba(9, 13, 22, 0.97) !important;
     backdrop-filter: blur(12px);
     border-top: 1px solid #1e293b !important;
     display: flex !important;
@@ -190,49 +210,31 @@
     text-align: center !important;
   }
 
-  /* Mantém o botão Atualizar e Apoiar visíveis no topo do celular */
-  header button:not(.nav-btn),
-  .topbar button:not(.nav-btn),
-  .btn-settings {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    position: static !important;
-    padding: 5px 8px !important;
-    font-size: 0.74rem !important;
-  }
-
-  /* Esconde a coluna inteira do player enquanto navega no catálogo */
-  body:not(.mobile-player-open) .player-section,
-  body:not(.mobile-player-open) .player-col,
-  body:not(.mobile-player-open) .player-wrap,
-  body:not(.mobile-player-open) .player-container,
-  body:not(.mobile-player-open) #player-area,
-  body:not(.mobile-player-open) .now-bar {
+  /* Esconde a área do player enquanto navega no catálogo */
+  body:not(.mobile-player-open) .mobile-player-container {
     display: none !important;
   }
 
-  /* Abre o player preso no topo somente quando tocar em um conteúdo */
-  body.mobile-player-open .player-section,
-  body.mobile-player-open .player-col,
-  body.mobile-player-open .player-wrap,
-  body.mobile-player-open .player-container,
-  body.mobile-player-open #player-area {
-    display: block !important;
+  /* Abre o player no topo com força máxima quando tocar em um card */
+  body.mobile-player-open .mobile-player-container {
+    display: flex !important;
+    flex-direction: column !important;
     position: sticky !important;
     top: 0 !important;
+    left: 0 !important;
     width: 100% !important;
-    z-index: 900 !important;
+    z-index: 950 !important;
     background: #090d16 !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.9);
   }
-  body.mobile-player-open .now-bar {
+  body.mobile-player-open .mobile-player-container .now-bar {
     display: flex !important;
+    flex-wrap: wrap !important;
     padding: 8px 10px !important;
     gap: 8px !important;
   }
 
-  /* Expande a lista de canais/fileiras para 100% da tela */
+  /* Lista ocupa 100% da tela */
   aside, .sidebar, #sidebar, .list-col, #list {
     display: block !important;
     width: 100% !important;
@@ -1517,7 +1519,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 // ==========================================
-// ABRIR E FECHAR PLAYER SOB DEMANDA NO CELULAR
+// CONTROLE MOBILE COMPLETO (NÃO AFETA O PC)
 // ==========================================
 function closeMobilePlayer() {
     document.body.classList.remove('mobile-player-open');
@@ -1530,7 +1532,35 @@ function closeMobilePlayer() {
 window.addEventListener('DOMContentLoaded', () => {
     if (window.innerWidth > 768) return;
 
-    // Pausa o autoplay inicial no celular para exibir o catálogo limpo primeiro
+    // 1. Marca o contêiner exato do player e da barra inferior
+    const videoEl = document.getElementById('video') || document.getElementById('yt-frame');
+    const nowBar = document.querySelector('.now-bar');
+    if (videoEl) {
+        let playerRoot = videoEl.parentElement;
+        while (playerRoot && playerRoot.parentElement && !playerRoot.querySelector('.now-bar') && playerRoot.parentElement !== document.body) {
+            playerRoot = playerRoot.parentElement;
+        }
+        if (playerRoot) playerRoot.classList.add('mobile-player-container');
+    }
+
+    // 2. Move Atualizar e Apoiar para o topo ao lado do Logo
+    const topHeader = document.querySelector('header, .topbar');
+    if (topHeader) {
+        let mobileActions = document.getElementById('mobile-top-actions');
+        if (!mobileActions) {
+            mobileActions = document.createElement('div');
+            mobileActions.id = 'mobile-top-actions';
+            topHeader.appendChild(mobileActions);
+        }
+        Array.from(document.querySelectorAll('button')).forEach(btn => {
+            const txt = btn.textContent || '';
+            if (txt.includes('Atualizar') || txt.includes('Apoiar') || txt.includes('🔄') || txt.includes('💛')) {
+                mobileActions.appendChild(btn);
+            }
+        });
+    }
+
+    // 3. Pausa o autoplay inicial para mostrar o catálogo limpo primeiro
     setTimeout(() => {
         if (!document.body.classList.contains('mobile-player-open')) {
             const vid = document.getElementById('video');
@@ -1540,61 +1570,29 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     }, 350);
 
-   window.addEventListener('DOMContentLoaded', () => {
-    if (window.innerWidth > 768) return;
-
-    const topHeader = document.querySelector('header, .topbar');
-    const refreshBtn = Array.from(document.querySelectorAll('button')).find(b =>
-        (b.textContent || '').includes('Atualizar') ||
-        (b.title || '').includes('Atualizar') ||
-        (b.textContent || '').includes('🔄') ||
-        (b.getAttribute('onclick') || '').includes('reload') ||
-        (b.getAttribute('onclick') || '').includes('init')
-    );
-
-    if (topHeader && refreshBtn) {
-        refreshBtn.style.cssText = 'display:inline-flex !important;align-items:center;gap:4px;padding:6px 10px;font-size:.78rem;border-radius:8px;';
-        topHeader.appendChild(refreshBtn);
+    // 4. Adiciona o botão "✕ Fechar" na barra do player no celular
+    const barTarget = nowBar ? (nowBar.querySelector('div') || nowBar) : null;
+    if (barTarget && !document.getElementById('btn-close-mobile-player')) {
+        const closeBtn = document.createElement('button');
+        closeBtn.id = 'btn-close-mobile-player';
+        closeBtn.type = 'button';
+        closeBtn.className = 'btn-settings';
+        closeBtn.style.cssText = 'background:#ef4444;color:#fff;border-color:#ef4444;font-weight:700;';
+        closeBtn.innerText = '✕ Fechar';
+        closeBtn.onclick = closeMobilePlayer;
+        barTarget.prepend(closeBtn);
     }
-});
 
-       // Abre o player somente quando o usuário clicar/tocar em um canal ou chip
+    // 5. Abre o player ao tocar em qualquer card, chip ou episódio
     document.addEventListener('click', (e) => {
         if (window.innerWidth > 768) return;
         const clickedItem = e.target.closest('.item-card, #featured-chips button, .ep-btn');
         if (clickedItem && !e.target.closest('.fav-btn')) {
             document.body.classList.add('mobile-player-open');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     }, true);
 });
-
-// ==========================================
-// GARANTE ATUALIZAR E APOIAR NO TOPO NO CELULAR
-// ==========================================
-window.addEventListener('DOMContentLoaded', () => {
-    if (window.innerWidth > 768) return;
-
-    const topHeader = document.querySelector('header, .topbar');
-    if (!topHeader) return;
-
-    let mobileActions = document.getElementById('mobile-top-actions');
-    if (!mobileActions) {
-        mobileActions = document.createElement('div');
-        mobileActions.id = 'mobile-top-actions';
-        mobileActions.style.cssText = 'display:flex;align-items:center;gap:6px;margin-left:auto;';
-        topHeader.appendChild(mobileActions);
-    }
-
-    const buttons = Array.from(document.querySelectorAll('header button, .topbar button'));
-    buttons.forEach(btn => {
-        const txt = btn.textContent || '';
-        if (txt.includes('Atualizar') || txt.includes('Apoiar') || txt.includes('🔄') || txt.includes('💛')) {
-            btn.style.cssText = 'display:inline-flex !important;align-items:center;gap:4px;padding:5px 9px;font-size:.75rem;border-radius:8px;white-space:nowrap;';
-            mobileActions.appendChild(btn);
-        }
-    });
-});
-  
 </script>
 </body>
 </html>
