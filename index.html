@@ -663,10 +663,10 @@ function playFirstAvailable() {
     if (firstCard) firstCard.click();
 }
 
- function getSmartThumb(item, forceFallback) {
+function getSmartThumb(item, forceFallback) {
     var url = (item && item.thumb) ? String(item.thumb) : '';
     var ytId = (item && item.ytId) ? String(item.ytId) : '';
-    var ytHost = 'https://' + 'https://ytimg.com';
+    var ytHost = 'https://' + 'https://ytimg.com' + '/vi/';
 
     // Reconstrói a capa real do YouTube automaticamente para vídeos/lives diretos
     if (!forceFallback && ytId && ytId.indexOf('videoseries') === -1 && url.indexOf('/vi/') === -1) {
@@ -700,7 +700,7 @@ function playFirstAvailable() {
     else if (cat.indexOf('Filmes') !== -1) { c1 = '#e11d48'; c2 = '#881337'; }
     else if (cat.indexOf('AVOD') !== -1) { c1 = '#0284c7'; c2 = '#0c4a6e'; }
 
-    var ns = 'http://www.' + 'w3.org/2000/svg';
+    var ns = 'http://www.' + 'w3.org' + '/2000/svg';
     var svg = '<svg xmlns="' + ns + '" width="120" height="120" viewBox="0 0 120 120">' +
         '<rect width="120" height="120" rx="12" fill="' + c1 + '"/>' +
         '<rect x="0" y="60" width="120" height="60" fill="' + c2 + '" opacity="0.45"/>' +
@@ -1186,6 +1186,24 @@ function openDonateModal() {
     }
 
     if (modal) modal.style.display = 'flex';
+}
+function closeDonateModal() {
+    const modal = document.getElementById('donate-modal');
+    if (modal) modal.style.display = 'none';
+}
+
+function copyPixKey() {
+    navigator.clipboard.writeText(PIX_KEY).then(() => {
+        const btn = document.getElementById('btn-copy-pix');
+        if (btn) {
+            btn.innerText = '✅ Chave Pix Copiada! Obrigado pelo apoio!';
+            btn.style.background = '#fbbf24';
+            setTimeout(() => {
+                btn.innerText = '📋 Copiar Chave Pix';
+                btn.style.background = '';
+            }, 3500);
+        }
+    });
 }
 
 function reloadApp() {
