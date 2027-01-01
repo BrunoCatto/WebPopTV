@@ -611,21 +611,22 @@ function renderList() {
         div.className = 'item-card';
         div.tabIndex = 0;
 
-              const fav = isFavorite(item);
+                      const fav = isFavorite(item);
         const kindBadge = isSpecial ? `<span class="type-pill">${MEDIA_TYPE_LABELS[item.mediaType] || ''}</span>` : '';
         const epTag = (currentTab === 'history' && item.epIndex !== null && item.epIndex !== undefined)
             ? ` • Ep. ${item.epIndex + 1}` : '';
 
+        const safeTitle = String(item.title || '').replace(/"/g, '&quot;');
+        const safeCat = String(item.category || '').replace(/"/g, '&quot;');
         const imgTag = `<img src="${getSmartThumb(item)}"
-            alt="${item.title}"
+            alt="${safeTitle}"
+            data-title="${safeTitle}"
+            data-cat="${safeCat}"
             loading="lazy"
             style="width:42px;height:42px;object-fit:cover;border-radius:6px;flex-shrink:0;"
-            onerror="this.onerror=null;this.src='${getSmartThumb(item, true)}';">`;
-        const iconDisplay = 'none';
-        const fallbackBox = `<div style="display:${iconDisplay};width:42px;height:42px;background:#090d16;border-radius:6px;"></div>`;
-radius:6px;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">📺</div>`;
+            onerror="handleThumbError(this)">`;
 
-        div.innerHTML = `${imgTag}${fallbackBox}<div class="item-info"><div class="item-title">${item.title}</div><div class="item-sub">${kindBadge}<span>${item.category}${epTag}</span></div></div><button type="button" class="fav-btn ${fav ? 'is-fav' : ''}" title="${fav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}">${fav ? '★' : '☆'}</button>`;
+        div.innerHTML = `${imgTag}<div class="item-info"><div class="item-title">${item.title}</div><div class="item-sub">${kindBadge}<span>${item.category}${epTag}</span></div></div><button type="button" class="fav-btn ${fav ? 'is-fav' : ''}" title="${fav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}">${fav ? '★' : '☆'}</button>`;
 
         div.querySelector('.fav-btn').onclick = (e) => toggleFavorite(item, e);
         div.onclick = () => selectItem(item, div);
