@@ -661,11 +661,11 @@ function playFirstAvailable() {
 }
 
   function getSmartThumb(item, forceFallback = false) {
-    if (!forceFallback && item.thumb && item.thumb.startsWith('https://')) {
+    if (!forceFallback && item && item.thumb && item.thumb.startsWith('https://')) {
         return item.thumb;
     }
 
-    const title = item.title || 'TV';
+    const title = (item && item.title) ? item.title : 'TV';
     const clean = title.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
     const initials = clean.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'TV';
 
@@ -680,7 +680,7 @@ function playFirstAvailable() {
         '🌐 Plataformas AVOD Grátis (Sem Login)': ['#0284c7', '#0c4a6e', '🌐']
     };
 
-    const [c1, c2, icon] = colors[item.category] || ['#334155', '#0f172a', '📺'];
+    const [c1, c2, icon] = colors[item && item.category] || ['#334155', '#0f172a', '📺'];
     const svg = `<svg xmlns="http://w3.org" width="320" height="180" viewBox="0 0 320 180">
         <defs>
             <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
@@ -695,7 +695,15 @@ function playFirstAvailable() {
 
     return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
 }
-  
+
+function handleThumbError(imgEl) {
+    imgEl.onerror = null;
+    imgEl.src = getSmartThumb({
+        title: imgEl.dataset.title || 'TV',
+        category: imgEl.dataset.cat || ''
+    }, true);
+}
+ 
 async function selectItem(item, el) {
     document.querySelectorAll('.item-card').forEach(c => c.classList.remove('active'));
     if (el) el.classList.add('active');
