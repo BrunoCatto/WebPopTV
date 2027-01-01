@@ -89,6 +89,59 @@
   body.tv-mode .item-card { padding: 12px; }
   @media (max-width: 768px) { .main { flex-direction: column; } aside { width: 100%; height: 42vh; } }
 </style>
+
+  <style id="cinetv-polish-theme">
+  /* 1. Cabeçalho translúcido moderno */
+  header, .topbar {
+    background: rgba(9, 13, 22, 0.85) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(51, 65, 85, 0.6) !important;
+  }
+
+  /* 2. Destaque luminoso no canal ou filme ativo */
+  .item-card {
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease !important;
+    border-left: 3px solid transparent !important;
+  }
+  .item-card:hover {
+    background: rgba(30, 41, 59, 0.75) !important;
+    transform: translateX(2px);
+  }
+  .item-card.active {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.18) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+    border-left: 4px solid #10b981 !important;
+    box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.25);
+  }
+  .item-card.active .item-title {
+    color: #34d399 !important;
+    font-weight: 700 !important;
+  }
+  .item-card.active .item-title::after {
+    content: " ● NO AR";
+    font-size: 0.65rem;
+    color: #10b981;
+    background: rgba(16, 185, 129, 0.15);
+    padding: 2px 6px;
+    border-radius: 99px;
+    margin-left: 6px;
+    vertical-align: middle;
+    animation: pulseLive 1.8s infinite;
+  }
+
+  @keyframes pulseLive {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  /* 3. Barra de rolagem discreta */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #090d16; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+</style>
+
+  
 </head>
 <body>
 <header>
@@ -1255,6 +1308,21 @@ function showWelcomeBannerOnce() {
 
 window.addEventListener('DOMContentLoaded', () => {
     setTimeout(showWelcomeBannerOnce, 400);
+});
+
+// ==========================================
+// RODAPÉ INSTITUCIONAL DISCRETO
+// ==========================================
+window.addEventListener('DOMContentLoaded', () => {
+    const nowBar = document.querySelector('.now-bar');
+    if (nowBar && nowBar.parentElement && !document.getElementById('cinetv-footer')) {
+        const footer = document.createElement('footer');
+        footer.id = 'cinetv-footer';
+        footer.style.cssText = 'padding:8px 14px;font-size:.72rem;color:#64748b;border-top:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;background:#090d16;';
+        footer.innerHTML = '<span>📺 <b>CineTV Aberta</b> — Agregador gratuito de sinais abertos, notícias 24h e conteúdos oficiais de acesso livre.</span>' +
+            '<span style="color:#475569;">tv.brviper.com</span>';
+        nowBar.parentElement.appendChild(footer);
+    }
 });
   
 </script>
