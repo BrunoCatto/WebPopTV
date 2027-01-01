@@ -1215,6 +1215,48 @@ document.querySelectorAll('.tg-contact-link').forEach(link => {
 });
 
 init();
+
+  // ==========================================
+// BANNER DE BOAS-VINDAS (PRIMEIRA VISITA)
+// ==========================================
+function showWelcomeBannerOnce() {
+    if (localStorage.getItem('cinetv_welcomed_v1')) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'welcome-modal';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);z-index:99998;display:flex;align-items:center;justify-content:center;padding:16px;';
+    overlay.innerHTML = `
+        <div style="background:#0f172a;border:1px solid #334155;border-radius:16px;max-width:410px;width:100%;padding:26px 22px;text-align:center;color:#f8fafc;box-shadow:0 24px 50px rgba(0,0,0,.75);">
+            <div style="font-size:2.3rem;margin-bottom:8px;">🍿📺</div>
+            <h2 style="margin:0 0 8px;font-size:1.25rem;font-weight:800;">Bem-vindo ao CineTV Aberta</h2>
+            <p style="font-size:.86rem;color:#94a3b8;line-height:1.5;margin:0 0 16px;">
+                Assista TV ao vivo gratuita, notícias 24h, desenhos clássicos e filmes dublados diretamente no navegador.
+            </p>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:.75rem;color:#10b981;font-weight:700;margin-bottom:20px;">
+                <span style="background:#1e293b;border:1px solid #334155;padding:5px 10px;border-radius:99px;">✅ 100% Gratuito</span>
+                <span style="background:#1e293b;border:1px solid #334155;padding:5px 10px;border-radius:99px;">🚫 Sem Cadastro</span>
+                <span style="background:#1e293b;border:1px solid #334155;padding:5px 10px;border-radius:99px;">📱 PC, Celular & TV</span>
+            </div>
+            <button type="button" id="btn-close-welcome" style="width:100%;background:#10b981;color:#090d16;border:none;border-radius:10px;padding:12px;font-weight:800;font-size:.95rem;cursor:pointer;">
+                ▶ Começar a Assistir
+            </button>
+        </div>
+    `;
+
+    const closeWelcome = () => {
+        localStorage.setItem('cinetv_welcomed_v1', '1');
+        overlay.remove();
+    };
+
+    overlay.onclick = (e) => { if (e.target === overlay) closeWelcome(); };
+    document.body.appendChild(overlay);
+    document.getElementById('btn-close-welcome').onclick = closeWelcome;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(showWelcomeBannerOnce, 400);
+});
+  
 </script>
 </body>
 </html>
