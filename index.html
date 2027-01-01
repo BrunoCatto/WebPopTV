@@ -722,8 +722,99 @@ function checkYtThumb(imgEl) {
         handleThumbError(imgEl);
     }
 }
- 
+
+// ==========================================
+// 1. FAIXA RÁPIDA: EM DESTAQUE AGORA
+// ==========================================
+function renderFeaturedStrip(allItems) {
+    const list = document.getElementById('item-list') || document.querySelector('.item-list');
+    if (!list || !list.parentElement) return;
+
+    const oldStrip = document.getElementById('featured-now-strip');
+    if (oldStrip) oldStrip.remove();
+
+    if (typeof currentTab !== 'undefined' && currentTab !== 'tv') return;
+
+    const featured = (allItems || []).filter(i => i.isFeatured).slice(0, 8);
+    if (!featured.length) return;
+
+    const strip = document.createElement('div');
+    strip.id = 'featured-now-strip';
+    strip.style.cssText = 'padding:8px 10px;border-bottom:1px solid #1e293b;background:#0b1120;';
+    strip.innerHTML = '<div style="font-size:.72rem;font-weight:700;color:#10b981;margin-bottom:6px;letter-spacing:.4px;">🔥 EM DESTAQUE AGORA</div>' +
+        '<div id="featured-chips" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;"></div>';
+
+    const chipsBox = strip.querySelector('#featured-chips');
+    featured.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const shortName = ch.title.replace(/^[^\wÀ-ÿ]+/, '').split('—')[0].trim();
+        btn.textContent = '▶ ' + shortName;
+        btn.style.cssText = 'flex-shrink:0;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:999px;padding:4px 10px;font-size:.74rem;font-weight:600;cursor:pointer;white-space:nowrap;';
+        btn.onmouseover = () => { btn.style.borderColor = '#10b981'; btn.style.color = '#10b981'; };
+        btn.onmouseout = () => { btn.style.borderColor = '#334155'; btn.style.color = '#f8fafc'; };
+        btn.onclick = () => selectItem(ch, null);
+        chipsBox.appendChild(btn);
+    });
+
+    list.parentElement.insertBefore(strip, list);
+}
+
+// ==========================================
+// 2. PULO AUTOMÁTICO DE CANAIS OFFLINE
+// ==========================================
+let autoSkipTimer = null;
+let streamWatchdog = null;
+
+function clearAutoSkip() {
+    clearTimeout(autoSkipTimer);
+    clearTimeout(streamWatchdog);
+    const banner = document.getElementById('auto-skip-banner');
+    if (banner) banner.style.display = 'none';
+}
+
+function scheduleAutoSkip(reasonText) {
+    clearTimeout(autoSkipTimer);
+    let banner = document.getElementById('auto-skip-banner');
+    const container = document.getElementById('yt-embed-box')?.parentElement || document.querySelector('.player-wrap');
+
+    if (container) {
+        if (!banner) {
+            banner = document.createElement('div');
+            banner.id = 'auto-skip-banner';
+            banner.style.cssText = 'position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.95);border:1px solid #ef4444;color:#fff;padding:10px 16px;border-radius:10px;font-size:.82rem;z-index:30;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;';
+            container.appendChild(banner);
+        }
+        banner.style.display = 'flex';
+        banner.innerHTML = '<span>⚠️ ' + (reasonText || 'Sinal offline na emissora.') + ' Pulando em <b>4s</b>...</span>' +
+            '<button type="button" onclick="clearAutoSkip()" style="background:#334155;color:#fff;border:none;padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.75rem;">Cancelar</button>';
+    }
+
+    autoSkipTimer = setTimeout(() => {
+        clearAutoSkip();
+        if (typeof zapChannel === 'function') zapChannel(1);
+    }, 4000);
+}
+
+// Ativação automática ao carregar a página
+window.addEventListener('DOMContentLoaded', () => {
+    if (typeof OFFICIAL_24H_CHANNELS !== 'undefined') {
+        renderFeaturedStrip(OFFICIAL_24H_CHANNELS);
+    }
+    const vid = document.querySelector('video');
+    if (vid) {
+        vid.addEventListener('playing', clearAutoSkip);
+        vid.addEventListener('error', () => {
+            if (typeof currentTab !== 'undefined' && currentTab === 'tv') {
+                scheduleAutoSkip('Canal temporariamente offline.');
+            }
+        });
+    }
+});
+  
 async function selectItem(item, el) {
+    clearAutoSkip();
+    // ... o restante da sua função selectItem continua exatamente igual
     document.querySelectorAll('.item-card').forEach(c => c.classList.remove('active'));
     if (el) el.classList.add('active');
     showOverlay('hide');
