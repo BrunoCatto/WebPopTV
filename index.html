@@ -9,7 +9,6 @@
 <meta name="description" content="CineTV Aberta — Assista TV ao vivo gratuita, canais de notícias 24h, desenhos animados, filmes completos dublados e séries de domínio público direto no navegador.">
 <meta name="keywords" content="tv ao vivo gratis, assistir tv online, filmes dublados gratis, desenhos 24h, cinetv aberta, tv aberta online">
 <meta name="robots" content="index, follow">
-
 <!-- Aparência ao compartilhar no WhatsApp, Telegram e Redes Sociais -->
 <meta property="og:title" content="CineTV Aberta — TV ao Vivo, Filmes e Desenhos 24h Grátis">
 <meta property="og:description" content="Player gratuito com canais abertos ao vivo, notícias 24h, desenhos e filmes completos dublados.">
@@ -665,9 +664,9 @@ function playFirstAvailable() {
  function getSmartThumb(item, forceFallback) {
     var url = (item && item.thumb) ? String(item.thumb) : '';
     var ytId = (item && item.ytId) ? String(item.ytId) : '';
-    var ytHost = 'https://i.' + 'https://ytimg.com';
+    var ytHost = 'https://' + 'https://ytimg.com';
 
-    // Reconstrói a capa real do YouTube se o link estiver encurtado
+    // Reconstrói a capa real do YouTube automaticamente para vídeos/lives diretos
     if (!forceFallback && ytId && ytId.indexOf('videoseries') === -1 && url.indexOf('/vi/') === -1) {
         return ytHost + ytId + '/hqdefault.jpg';
     }
