@@ -663,8 +663,11 @@ function playFirstAvailable() {
 }
 
  function getSmartThumb(item, forceFallback) {
-    if (!forceFallback && item && item.thumb && item.thumb.indexOf('https://') === 0) {
-        return item.thumb;
+    var url = (item && item.thumb) ? String(item.thumb) : '';
+    var isBrokenShortUrl = (url.indexOf('ytimg.com') !== -1 && url.indexOf('/vi/') === -1);
+
+    if (!forceFallback && url.indexOf('https://') === 0 && !isBrokenShortUrl) {
+        return url;
     }
 
     var title = (item && item.title) ? String(item.title) : 'TV';
