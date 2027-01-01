@@ -1144,15 +1144,33 @@ function setupRemoteControl() {
 }
 
 const PIX_KEY = 'd8a6f2eb-9ee1-4c74-b9ca-020d273979f5';
-function openDonateModal() { document.getElementById('pix-key-text').innerText = PIX_KEY; document.getElementById('donate-modal').style.display = 'flex'; }
-function closeDonateModal() { document.getElementById('donate-modal').style.display = 'none'; }
-function copyPixKey() {
-    navigator.clipboard.writeText(PIX_KEY).then(() => {
-        const btn = document.getElementById('btn-copy-pix');
-        btn.innerText = '✅ Chave Pix Copiada! Obrigado pelo apoio!';
-        btn.style.background = '#fbbf24';
-        setTimeout(() => { btn.innerText = '📋 Copiar Chave Pix'; btn.style.background = ''; }, 3500);
-    });
+
+function openDonateModal() {
+    const modal = document.getElementById('donate-modal');
+    const pixEl = document.getElementById('pix-key-text');
+    if (pixEl) pixEl.innerText = PIX_KEY;
+
+    // Atualiza o texto do modal automaticamente com a Opção 1
+    const box = pixEl ? pixEl.parentElement : modal;
+    if (box) {
+        const titleEl = box.querySelector('h2, h3, .modal-title');
+        if (titleEl) titleEl.innerText = '💛 Ajude a manter o CineTV Aberta no ar!';
+
+        const descEl = box.querySelector('p');
+        if (descEl) {
+            descEl.innerHTML = 'Este projeto é 100% gratuito e livre de propagandas invasivas. Sua contribuição é <b>totalmente voluntária</b> — qualquer valor (R$ 2, R$ 5 ou o que sentir no coração) ajuda a pagar o domínio e manter os canais funcionando todos os dias.';
+        }
+
+        if (!document.getElementById('pix-voluntary-note')) {
+            const note = document.createElement('div');
+            note.id = 'pix-voluntary-note';
+            note.style.cssText = 'font-size:.76rem;color:#94a3b8;margin-top:10px;line-height:1.4;';
+            note.innerText = 'Não há valor mínimo — qualquer contribuição voluntária ajuda demais! 🙏';
+            box.appendChild(note);
+        }
+    }
+
+    if (modal) modal.style.display = 'flex';
 }
 
 function reloadApp() {
