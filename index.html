@@ -204,18 +204,14 @@ const IPTV_SOURCES = [
 ];
 
 const OFFICIAL_24H_CHANNELS = [
-    // ==========================================
-    // 1. NOTÍCIAS AO VIVO 24H (YOUTUBE OFICIAL)
-    // ==========================================
+    // 1. NOTÍCIAS AO VIVO 24H
     { source: 'youtube', mediaType: 'tv', id: 'yt_record_news', ytId: 'id7tVBfqFe8', title: '🔴 Record News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_jp_news', ytId: 'eTz4XgOQaAE', title: '🔴 Jovem Pan News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_sbt_news', ytId: 'JJ4GTB1jHNQ', title: '🔴 SBT News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_cnn_brasil', ytId: 'videoseries?list=UUvdwhh_fDyWccR42-rReZLw', title: '🔴 CNN Brasil — Plantão & Programas Ao Vivo', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_band_news', ytId: 'QvxG0kQT8K0', title: '🔴 Band Jornalismo — Telejornais & Ao Vivo', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
 
-    // ==========================================
     // 2. DESENHOS 24H (OFICIAL PT-BR)
-    // ==========================================
     { source: 'youtube', mediaType: 'tv', id: 'yt_picapau_pizza', ytId: 'VtpjL-JTyxw', title: '🔴 Pica-Pau em Português — Maratona Ao Vivo 24h', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_picapau_antigo', ytId: 'SGNxHX-O_GA', title: '🔴 Pica-Pau Antigo — Episódios Clássicos 24/7', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_picapau_hipno', ytId: 'or5h9OugzLI', title: '🔴 Pica-Pau & Amigos — Live 24/7', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
@@ -229,32 +225,23 @@ const OFFICIAL_24H_CHANNELS = [
     { source: 'youtube', mediaType: 'tv', id: 'yt_galinha', ytId: 'videoseries?list=UUBAb_DK4GYZqZR9MFA7y2Xg', title: '🧸 Galinha Pintadinha — Lançamentos & Clipes (Auto)', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_peppa', ytId: 'videoseries?list=UUvD9GB-E4q_TuMpwUtFBhLA', title: '🧸 Peppa Pig Brasil — Novos Episódios (Auto)', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
 
-    // ==========================================
-    // 3. SÉRIES & REALITY 24H (EPISÓDIOS COMPLETOS)
-    // ==========================================
+    // 3. SÉRIES & REALITY 24H
     { source: 'youtube', mediaType: 'tv', id: 'yt_maratona_aeroporto', ytId: 'PoLY-rc7Plk', title: '✈️ Super-Maratona 24h — Aeroporto, Operação Fronteira & Guerra Verde', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_discovery_full_eps', ytId: 'videoseries?list=PLQtKWvsWFC-ANvO_pz44Jl-_QGmH0vCX4', title: '🌍 Discovery Brasil — Episódios Completos (Largados, Febre do Ouro & Mais)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_history_completos', ytId: 'videoseries?list=PLAr322Yg8UkCbiZe_4Ns85FyM7Lv45os9', title: '🎬 History Brasil — Episódios Completos (Relíquias, Alienígenas & Mais)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_ae_brasil', ytId: 'videoseries?list=PLaykzhmFt3JCnXMda1JIg8GVMPXkb-G1-', title: '🎬 A&E Brasil — Episódios Completos (Quem Dá Mais / Séries)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_ae_48h', ytId: 'videoseries?list=PLaykzhmFt3JB2yaLE-edRc__gYhapwaFf', title: '🎬 A&E Brasil — As Primeiras 48 Horas (Eps Completos)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
 
-    // ==========================================
-    // 4. ANIMES 24H (OFICIAL PT-BR)
-    // ==========================================
+    // 4. ANIMES 24H
     { source: 'youtube', mediaType: 'tv', id: 'yt_anime_tms_pt', ytId: 'videoseries?list=PLj2Ugc-vxcWGLe5RMWi_La7kwJI81ZXUb', title: '⛩️ TMS Anime — Episódios Completos (PT-BR)', thumb: 'https://ytimg.com', category: '⛩️ Animes 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_anime_sato', ytId: 'videoseries?list=UUp97m5W4y_X0qE1l-mF_LBA', title: '⛩️ Anime Sato Oficial — Séries & Tokusatsu (Auto)', thumb: 'https://ytimg.com', category: '⛩️ Animes 24h (Oficial)', isFeatured: true },
 
-    // ==========================================
-    // 5. ESPORTES AO VIVO & TRANSMISSÕES
-    // ==========================================
-    { source: 'youtube', mediaType: 'tv', id: 'yt_cazetv', ytId: 'videoseries?list=UUZiYbVptd3PVPf4f6eR6UaQ', title: '⚽ CazéTV — Transmissões & Programas Ao Vivo', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_cazetv2', ytId: 'videoseries?list=UUP-vp1zdHOa9k2hN_nMT9TA', title: '⚽ CazéTV 2 — Jogos & Eventos Ao Vivo', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
+    // 5. ESPORTES AO VIVO
+    { source: 'avod', mediaType: 'tv', id: 'yt_cazetv_ext', url: 'https://youtube.com', title: '⚽ CazéTV Ao Vivo [↗ Abre no YouTube]', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_canal_goat', ytId: 'videoseries?list=UU_oToDrJ6uca7d1dFVBmLtg', title: '🐐 Canal GOAT — Futebol & Esportes Ao Vivo', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_nsports', ytId: 'videoseries?list=UU92538742938472938472', title: '🏆 N Sports — Transmissões Esportivas Ao Vivo', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
 
-    // ==========================================
-    // 6. MÚSICA & RÁDIOS 24/7 AO VIVO
-    // ==========================================
+    // 6. MÚSICA & RÁDIOS 24/7
     { source: 'youtube', mediaType: 'tv', id: 'yt_lofi_girl', ytId: 'jfKfPfyJRdk', title: '🎧 Lofi Girl — Rádio Beats 24/7 (Relaxar / Estudar)', thumb: 'https://ytimg.com', category: 'Música', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_lofi_synth', ytId: '4xDzrJKXOOY', title: '🌌 Synthwave Radio — Rádio Eletrônica & Retrô 24/7', thumb: 'https://ytimg.com', category: 'Música', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_sertanejo_24h', ytId: 'videoseries?list=PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m', title: '🎶 Top Brasil — Clipes & Sucessos 24h (Oficial)', thumb: 'https://ytimg.com', category: 'Música', isFeatured: true }
@@ -624,16 +611,19 @@ function renderList() {
         div.className = 'item-card';
         div.tabIndex = 0;
 
-        const fav = isFavorite(item);
+              const fav = isFavorite(item);
         const kindBadge = isSpecial ? `<span class="type-pill">${MEDIA_TYPE_LABELS[item.mediaType] || ''}</span>` : '';
         const epTag = (currentTab === 'history' && item.epIndex !== null && item.epIndex !== undefined)
             ? ` • Ep. ${item.epIndex + 1}` : '';
 
-        const imgTag = item.thumb
-            ? `<img src="${item.thumb}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
-            : '';
-        const iconDisplay = item.thumb ? 'none' : 'flex';
-        const fallbackBox = `<div style="display:${iconDisplay};width:42px;height:42px;background:#090d16;border-radius:6px;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">📺</div>`;
+        const imgTag = `<img src="${getSmartThumb(item)}"
+            alt="${item.title}"
+            loading="lazy"
+            style="width:42px;height:42px;object-fit:cover;border-radius:6px;flex-shrink:0;"
+            onerror="this.onerror=null;this.src='${getSmartThumb(item, true)}';">`;
+        const iconDisplay = 'none';
+        const fallbackBox = `<div style="display:${iconDisplay};width:42px;height:42px;background:#090d16;border-radius:6px;"></div>`;
+radius:6px;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;">📺</div>`;
 
         div.innerHTML = `${imgTag}${fallbackBox}<div class="item-info"><div class="item-title">${item.title}</div><div class="item-sub">${kindBadge}<span>${item.category}${epTag}</span></div></div><button type="button" class="fav-btn ${fav ? 'is-fav' : ''}" title="${fav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}">${fav ? '★' : '☆'}</button>`;
 
@@ -670,6 +660,42 @@ function playFirstAvailable() {
     if (firstCard) firstCard.click();
 }
 
+  function getSmartThumb(item, forceFallback = false) {
+    if (!forceFallback && item.thumb && item.thumb.startsWith('https://')) {
+        return item.thumb;
+    }
+
+    const title = item.title || 'TV';
+    const clean = title.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+    const initials = clean.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'TV';
+
+    const colors = {
+        'Notícias': ['#dc2626', '#7f1d1d', '📰'],
+        '🧸 Desenhos 24h (Oficial)': ['#f59e0b', '#b45309', '🧸'],
+        '🎬 Séries & Reality 24h (Oficial)': ['#2563eb', '#1e3a8a', '🎬'],
+        '⛩️ Animes 24h (Oficial)': ['#7c3aed', '#4c1d95', '⛩️'],
+        'Esportes': ['#16a34a', '#14532d', '⚽'],
+        'Música': ['#db2777', '#831843', '🎵'],
+        '🇧🇷 Filmes Dublados (YouTube Oficial)': ['#e11d48', '#881337', '🍿'],
+        '🌐 Plataformas AVOD Grátis (Sem Login)': ['#0284c7', '#0c4a6e', '🌐']
+    };
+
+    const [c1, c2, icon] = colors[item.category] || ['#334155', '#0f172a', '📺'];
+    const svg = `<svg xmlns="http://w3.org" width="320" height="180" viewBox="0 0 320 180">
+        <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${c1}"/>
+                <stop offset="100%" stop-color="${c2}"/>
+            </linearGradient>
+        </defs>
+        <rect width="320" height="180" fill="url(#g)"/>
+        <text x="160" y="82" font-size="40" text-anchor="middle" fill="#fff">${icon}</text>
+        <text x="160" y="132" font-family="sans-serif" font-weight="bold" font-size="24" text-anchor="middle" fill="#ffffff" opacity="0.92">${initials}</text>
+    </svg>`;
+
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+  
 async function selectItem(item, el) {
     document.querySelectorAll('.item-card').forEach(c => c.classList.remove('active'));
     if (el) el.classList.add('active');
