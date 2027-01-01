@@ -814,7 +814,11 @@ function playYouTubeEmbed(ytPath, title) {
     showOverlay('hide');
     if (ytFrame) {
         ytFrame.style.display = 'block';
-        const cleanPath = ytPath.startsWith('/') ? ytPath : '/' + ytPath;
+        // Remove barras iniciais e garante que "/embed/" sempre esteja presente
+        let cleanPath = ytPath.replace(/^\/+/, '');
+        if (!cleanPath.startsWith('embed/')) {
+            cleanPath = 'embed/' + cleanPath;
+        }
         ytFrame.src = 'https://youtube.com' + cleanPath + (cleanPath.includes('?') ? '&autoplay=1&rel=0' : '?autoplay=1&rel=0');
     }
     if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
