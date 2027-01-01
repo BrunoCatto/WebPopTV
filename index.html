@@ -141,12 +141,25 @@
   ::-webkit-scrollbar-thumb:hover { background: #10b981; }
 </style>
 
-  <style id="cinetv-mobile-netflix">
+ <style id="cinetv-mobile-netflix">
 @media (max-width: 768px) {
-  header, .topbar {
-    padding: 8px 12px !important;
-    justify-content: space-between !important;
+  html, body {
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-bottom: 72px !important;
   }
+
+  /* Libera a altura dos contêineres principais para o catálogo expandir */
+  .main, .layout, .container, .app-body, main {
+    display: block !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Barra de abas fixa no rodapé (estilo App) */
   header nav, .topbar nav, .nav-tabs {
     position: fixed !important;
     bottom: 0 !important;
@@ -164,11 +177,12 @@
     flex: 1 !important;
     font-size: 0.72rem !important;
     padding: 6px 4px !important;
-    border-radius: 8px !important;
     text-align: center !important;
   }
 
-  /* Esconde o player no celular enquanto o usuário navega no catálogo */
+  /* Esconde a coluna/área inteira do player enquanto navega no catálogo */
+  body:not(.mobile-player-open) .player-section,
+  body:not(.mobile-player-open) .player-col,
   body:not(.mobile-player-open) .player-wrap,
   body:not(.mobile-player-open) .player-container,
   body:not(.mobile-player-open) #player-area,
@@ -176,13 +190,16 @@
     display: none !important;
   }
 
-  /* Quando toca em um canal/filme, abre o player no topo com botão de fechar */
+  /* Abre o player preso no topo somente quando tocar em um conteúdo */
+  body.mobile-player-open .player-section,
+  body.mobile-player-open .player-col,
   body.mobile-player-open .player-wrap,
   body.mobile-player-open .player-container,
   body.mobile-player-open #player-area {
     display: block !important;
     position: sticky !important;
     top: 0 !important;
+    width: 100% !important;
     z-index: 900 !important;
     background: #090d16 !important;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
@@ -193,16 +210,15 @@
     gap: 8px !important;
   }
 
-  /* Faz a lista ocupar 100% da altura da tela no celular */
-  .sidebar, #sidebar, #list {
+  /* Expande a lista de canais/fileiras para 100% da tela */
+  aside, .sidebar, #sidebar, .list-col, #list {
+    display: block !important;
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
     max-height: none !important;
-  }
-
-  body {
-    padding-bottom: 68px !important;
+    overflow: visible !important;
+    border: none !important;
   }
 }
 </style>
@@ -784,7 +800,7 @@ function playFirstAvailable() {
 function getSmartThumb(item, forceFallback) {
     var url = (item && item.thumb) ? String(item.thumb) : '';
     var ytId = (item && item.ytId) ? String(item.ytId) : '';
-    var ytHost = 'https://' + 'https://ytimg.com' + '/vi/';
+    var ytHost = 'https:' + '//i.' + 'ytimg.com/vi/';
 
     // Reconstrói a capa real do YouTube automaticamente para vídeos/lives diretos
     if (!forceFallback && ytId && ytId.indexOf('videoseries') === -1 && url.indexOf('/vi/') === -1) {
@@ -919,7 +935,15 @@ function scheduleAutoSkip(reasonText) {
 
 // Ativação automática ao carregar a página
 window.addEventListener('DOMContentLoaded', () => {
-    if (typeof OFFICIAL_24H_CHANNELS !== 'undefined') {
+    if (window.innerWidth <= 768) {
+        const videoBox = document.getElementById('video')?.parentElement;
+        if (videoBox) videoBox.classList.add('player-wrap');
+        if (videoBox && videoBox.parentElement && videoBox.parentElement !== document.body) {
+            videoBox.parentElement.classList.add('player-section');
+        }
+    }
+
+  if (typeof OFFICIAL_24H_CHANNELS !== 'undefined') {
         renderFeaturedStrip(OFFICIAL_24H_CHANNELS);
     }
     const vid = document.querySelector('video');
