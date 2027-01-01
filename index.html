@@ -1398,12 +1398,14 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 // ==========================================
-// FILEIRAS HORIZONTAIS ESTILO NETFLIX NO CELULAR
+// FILEIRAS HORIZONTAIS ESTILO NETFLIX NO CELULAR (SEM LOOP)
 // ==========================================
+let isStylingNetflix = false;
+
 function enhanceMobileNetflixRows() {
-    if (window.innerWidth > 768) return;
+    if (window.innerWidth > 768 || isStylingNetflix) return;
     const list = document.getElementById('list');
-    if (!list || list.dataset.netflixStyled === '1') return;
+    if (!list || list.querySelector('.netflix-row-section')) return;
 
     const cards = Array.from(list.querySelectorAll('.item-card'));
     if (cards.length < 6) return;
@@ -1419,11 +1421,12 @@ function enhanceMobileNetflixRows() {
     const catNames = Object.keys(groups);
     if (catNames.length <= 1) return;
 
-    list.innerHTML = '';
-    list.dataset.netflixStyled = '1';
+    isStylingNetflix = true;
+    const frag = document.createDocumentFragment();
 
     catNames.forEach(cat => {
         const section = document.createElement('div');
+        section.className = 'netflix-row-section';
         section.style.cssText = 'margin-bottom:14px;';
         section.innerHTML = `<div style="font-size:.82rem;font-weight:800;color:#e2e8f0;padding:4px 6px 6px;display:flex;justify-content:space-between;align-items:center;">
             <span>${cat}</span>
@@ -1454,22 +1457,26 @@ function enhanceMobileNetflixRows() {
         });
 
         section.appendChild(row);
-        list.appendChild(section);
+        frag.appendChild(section);
     });
+
+    list.innerHTML = '';
+    list.appendChild(frag);
+    isStylingNetflix = false;
 }
 
-// Observa sempre que a lista de canais/filmes é atualizada e aplica o modo fileiras no celular
 window.addEventListener('DOMContentLoaded', () => {
     const list = document.getElementById('list');
     if (list) {
+        let debounceTimer = null;
         const obs = new MutationObserver(() => {
-            list.dataset.netflixStyled = '0';
-            enhanceMobileNetflixRows();
+            if (isStylingNetflix || list.querySelector('.netflix-row-section')) return;
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(enhanceMobileNetflixRows, 120);
         });
         obs.observe(list, { childList: true });
     }
 });
-  
 </script>
 </body>
 </html>
