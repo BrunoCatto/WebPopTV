@@ -170,10 +170,26 @@ const IPTV_SOURCES = [
     IPTV_BASE + '/categories/movies.m3u',
     IPTV_BASE + '/categories/animation.m3u',
     IPTV_BASE + '/categories/comedy.m3u',
-    IPTV_BASE + '/categories/sports.m3u' // NOVO: Esportes abertos e FAST
+    IPTV_BASE + '/categories/sports.m3u',
+    IPTV_BASE + '/categories/kids.m3u',          // NOVO: Infantil aberto e FAST
+    IPTV_BASE + '/categories/entertainment.m3u', // NOVO: Variedades e séries FAST
+    IPTV_BASE + '/categories/music.m3u'          // NOVO: Canais musicais 24h
 ];
 
 const OFFICIAL_24H_CHANNELS = [
+    // Desenhos Completos (DreamWorks, Cartoonito e Masha)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_dreamworks_pt', ytId: 'videoseries?list=PL3EsvsUp5DaUQ9wP0plQOCKZHFx9Z11PZ', title: '🧸 DreamWorks Kids — Shrek, Madagascar & Pica-Pau (696 Eps)', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_cartoonito_pt', ytId: 'videoseries?list=PLSz9ifLtWXQmMKoNxnHKcJhpjQEIEIcCB', title: '🧸 Cartoonito Oficial — Mr. Bean, Grizzy & Looney Tunes', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_masha_urso', ytId: 'videoseries?list=PLNHb3esxun2lXvCd1IbIEIg9EPnggBhlf', title: '🧸 Masha e o Urso — Todos os Episódios Oficiais', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+
+    // Séries & Reality Shows — Apenas Episódios Completos na Íntegra (40+ min)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_discovery_full_eps', ytId: 'videoseries?list=PLQtKWvsWFC-ANvO_pz44Jl-_QGmH0vCX4', title: '🌍 Discovery Brasil — Episódios Completos (Largados, Febre do Ouro & Mais)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_history_completos', ytId: 'videoseries?list=PLAr322Yg8UkCbiZe_4Ns85FyM7Lv45os9', title: '🎬 History Brasil — Episódios Completos (Relíquias, Alienígenas & Mais)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_brasil', ytId: 'videoseries?list=PLaykzhmFt3JCnXMda1JIg8GVMPXkb-G1-', title: '🎬 A&E Brasil — Episódios Completos (Quem Dá Mais / Séries)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_48h', ytId: 'videoseries?list=PLaykzhmFt3JB2yaLE-edRc__gYhapwaFf', title: '🎬 A&E Brasil — As Primeiras 48 Horas (Eps Completos)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+
+    // ... MANTENHA AQUI TODOS OS OUTROS CANAIS QUE VOCÊ JÁ TEM (Notícias, Pica-Pau, Bob Esponja, Turma da Mônica, Esportes, etc.) ...
+
     // Notícias Ao Vivo 24h (YouTube Oficial)
     { source: 'youtube', mediaType: 'tv', id: 'yt_record_news', ytId: 'id7tVBfqFe8', title: '🔴 Record News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_jp_news', ytId: 'eTz4XgOQaAE', title: '🔴 Jovem Pan News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
@@ -404,7 +420,9 @@ async function loadTV() {
     }
 }
 const OFFICIAL_DUBBED_MOVIES = [
-    { source: 'youtube', mediaType: 'movies', id: 'yt_nm1', ytId: 'videoseries?list=PL866466F414B46F27', title: '🍿 Filmes Completos Dublados (NetMovies Oficial)', thumb: '', category: '🇧🇷 Filmes Dublados (YouTube Oficial)' },
+    { source: 'youtube', mediaType: 'movies', id: 'yt_nm1', ytId: 'videoseries?list=PL866466F414B46F27', title: '🍿 Filmes Completos Dublados (NetMovies Oficial)', thumb: 'https://ytimg.com', category: '🇧🇷 Filmes Dublados (YouTube Oficial)' },
+    { source: 'youtube', mediaType: 'movies', id: 'yt_nm_acervo1', ytId: 'videoseries?list=PLhQTgJ8wVv-ny_y93DFQMVKqpApzWU-tY', title: '🍿 NetMovies & Looke — Acervo 1 (967 Filmes Dublados)', thumb: 'https://ytimg.com', category: '🇧🇷 Filmes Dublados (YouTube Oficial)' },
+    { source: 'youtube', mediaType: 'movies', id: 'yt_nm_acervo2', ytId: 'videoseries?list=PLhQTgJ8wVv-nSjTi5jGdTyT_buM23l12o', title: '🍿 NetMovies & Looke — Acervo 2 (995 Filmes & Clássicos Dublados)', thumb: 'https://ytimg.com', category: '🇧🇷 Filmes Dublados (YouTube Oficial)' },
     { source: 'avod', mediaType: 'movies', id: 'avod_pluto', url: 'https://' + 'pluto.tv/br/on-demand', title: '🔵 Pluto TV Brasil — Catálogo Gratuito Sob Demanda', thumb: '', category: '🌐 Plataformas AVOD Grátis (Sem Login)' },
     { source: 'avod', mediaType: 'movies', id: 'avod_runtime', url: 'https://' + 'www.runtime.tv', title: '🟢 Runtime TV — Filmes de Hollywood Dublados Grátis', thumb: '', category: '🌐 Plataformas AVOD Grátis (Sem Login)' },
     { source: 'avod', mediaType: 'movies', id: 'avod_plex', url: 'https://' + 'watch.plex.tv', title: '🟡 Plex Free Movies — Filmes & Séries Gratuitos', thumb: '', category: '🌐 Plataformas AVOD Grátis (Sem Login)' }
