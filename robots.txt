@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://cinetvaberta.netlify.app/sitemap.xml
