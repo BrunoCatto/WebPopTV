@@ -143,60 +143,61 @@
 
 <style id="cinetv-mobile-overlay-player">
 @media (max-width: 768px) {
-  /* 1. Esconde o bloco do vídeo quando o usuário está navegando na lista */
-  body:not(.mobile-player-open) div:has(> #yt-frame),
-  body:not(.mobile-player-open) div:has(> #video) {
+  /* 1. Faz a lista (<aside>) ocupar 100% da altura da tela no celular */
+  .main {
+    flex-direction: column !important;
+    height: calc(100dvh - 56px) !important;
+  }
+  aside {
+    width: 100% !important;
+    height: 100% !important;
+    flex: 1 !important;
+    border-right: none !important;
+  }
+
+  /* 2. Esconde a área de conteúdo/player (.content) enquanto navega no catálogo */
+  body:not(.mobile-player-open) .content {
     display: none !important;
   }
 
-  /* 2. Quando toca em um canal, abre o bloco do vídeo em TELA CHEIA por cima de tudo */
-  body.mobile-player-open div:has(> #yt-frame),
-  body.mobile-player-open div:has(> #video) {
+  /* 3. Quando toca em um canal, filme ou série, abre .content em TELA CHEIA por cima de tudo */
+  body.mobile-player-open .content {
     display: flex !important;
     flex-direction: column !important;
-    justify-content: center !important;
-    align-items: center !important;
     position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 60px !important; /* Deixa espaço para a barra de controles embaixo */
+    inset: 0 !important;
     width: 100vw !important;
-    height: calc(100dvh - 60px) !important;
-    background: #000000 !important;
+    height: 100dvh !important;
+    background: #05080f !important;
     z-index: 99998 !important;
-    margin: 0 !important;
-    padding: 0 !important;
   }
 
-  /* 3. Força o vídeo/iframe a ocupar 100% desse espaço preto */
+  /* 4. O player ocupa o máximo da tela cheia */
+  body.mobile-player-open .player-wrap {
+    flex: 1 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    width: 100% !important;
+    background: #000 !important;
+  }
+
   body.mobile-player-open #yt-frame,
   body.mobile-player-open #video {
     width: 100% !important;
     height: 100% !important;
-    max-width: 100% !important;
-    max-height: 100% !important;
-    object-fit: contain !important;
   }
 
-  /* 4. Fixa a barra de controles (.now-bar) no rodapé da tela cheia */
+  /* 5. Barra inferior (.now-bar) com o botão "✕ Fechar" sempre acessível */
   body.mobile-player-open .now-bar {
     display: flex !important;
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    height: 60px !important;
-    background: #090d16 !important;
-    border-top: 1px solid #1e293b !important;
-    z-index: 99999 !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    padding: 0 12px !important;
+    flex-shrink: 0 !important;
+    padding: 10px 12px !important;
+    background: #111827 !important;
+    border-top: 1px solid #1f2937 !important;
   }
 }
 </style>
-  
+
 </head>
 <body>
 <header>
