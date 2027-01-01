@@ -1,7 +1,7 @@
 {
   "name": "CineTV Aberta",
   "short_name": "CineTV",
-  "id": "https://brviper.com",
+  "id": "https://tv.brviper.com",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
