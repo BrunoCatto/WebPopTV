@@ -1470,20 +1470,16 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 });
 // ==========================================
-// ABRIR E FECHAR PLAYER SOB DEMANDA NO CELULAR
+// ABRIR DIRETO EM FULLSCREEN + PAISAGEM NO CELULAR
 // ==========================================
-// ==========================================
-// ABRIR/FECHAR PLAYER + BOTÃO VOLTAR DO CELULAR
-// ==========================================
-function openMobilePlayer() {
-    if (window.innerWidth > 768) return;
-    if (!document.body.classList.contains('mobile-player-open')) {
-        document.body.classList.add('mobile-player-open');
-        history.pushState({ cinetvPlayer: true }, '');
-    }
-}
-
 function closeMobilePlayer(fromBackButton = false) {
+    if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+    }
+    if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+    }
+
     if (!document.body.classList.contains('mobile-player-open')) return;
     document.body.classList.remove('mobile-player-open');
 
@@ -1496,6 +1492,32 @@ function closeMobilePlayer(fromBackButton = false) {
         history.back();
     }
 }
+
+function enterLandscapeFullscreenNow() {
+    const playerWrap = document.querySelector('.player-wrap') || document.querySelector('.content');
+    if (!playerWrap) return;
+
+    const req = playerWrap.requestFullscreen || playerWrap.webkitRequestFullscreen;
+    if (req && !document.fullscreenElement) {
+        req.call(playerWrap).then(() => {
+            if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('landscape').catch(() => {});
+            }
+        }).catch(() => {});
+    }
+}
+
+// Quando o usuário sair do fullscreen (pelo botão Voltar ou ícone do player), volta para a grade
+document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && window.innerWidth <= 768) {
+        if (screen.orientation && screen.orientation.unlock) {
+            try { screen.orientation.unlock(); } catch (e) {}
+        }
+        if (document.body.classList.contains('mobile-player-open')) {
+            closeMobilePlayer(false);
+        }
+    }
+});
 
 window.addEventListener('popstate', () => {
     if (document.body.classList.contains('mobile-player-open')) {
@@ -1537,7 +1559,7 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     }, 350);
 
-    // 3. Adiciona o botão "✕ Fechar" na barra inferior do player (.now-bar)
+    // 3. Adiciona o botão "✕ Fechar" na barra inferior caso o navegador bloqueie o fullscreen nativo
     const nowBar = document.querySelector('.now-bar');
     const barTarget = nowBar ? (nowBar.querySelector('div') || nowBar) : null;
     if (barTarget && !document.getElementById('btn-close-mobile-player')) {
@@ -1551,65 +1573,19 @@ window.addEventListener('DOMContentLoaded', () => {
         barTarget.prepend(closeBtn);
     }
 
-    // 4. Abre o player em tela cheia ao tocar em qualquer card, chip ou episódio
+    // 4. Ao tocar em qualquer canal, filme ou episódio no celular: abre direto em Fullscreen + Paisagem
     document.addEventListener('click', (e) => {
         if (window.innerWidth > 768) return;
         const clickedItem = e.target.closest('.item-card, #featured-chips button, .ep-btn');
         if (clickedItem && !e.target.closest('.fav-btn')) {
-            openMobilePlayer();
+            if (!document.body.classList.contains('mobile-player-open')) {
+                document.body.classList.add('mobile-player-open');
+                history.pushState({ cinetvPlayer: true }, '');
+            }
+            enterLandscapeFullscreenNow();
         }
     }, true);
 });
-
-  // ==========================================
-// TELA CHEIA COM ROTAÇÃO AUTOMÁTICA (LANDSCAPE)
-// ==========================================
-function toggleSmartFullscreen() {
-    const playerWrap = document.querySelector('.player-wrap');
-    if (!playerWrap) return;
-
-    if (!document.fullscreenElement) {
-        const req = playerWrap.requestFullscreen || playerWrap.webkitRequestFullscreen;
-        if (req) {
-            req.call(playerWrap).then(() => {
-                if (screen.orientation && screen.orientation.lock) {
-                    screen.orientation.lock('landscape').catch(() => {});
-                }
-            }).catch(() => {});
-        }
-    } else {
-        if (screen.orientation && screen.orientation.unlock) {
-            try { screen.orientation.unlock(); } catch (e) {}
-        }
-        if (document.exitFullscreen) {
-            document.exitFullscreen().catch(() => {});
-        }
-    }
-}
-
-// Destrava a rotação automaticamente quando o usuário sair da tela cheia
-document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && screen.orientation && screen.orientation.unlock) {
-        try { screen.orientation.unlock(); } catch (e) {}
-    }
-});
-
-// Cria/conecta o botão "⛶ Tela Cheia" na barra inferior (.now-bar) no celular
-window.addEventListener('DOMContentLoaded', () => {
-    const nowBar = document.querySelector('.now-bar');
-    const barTarget = nowBar ? (nowBar.querySelector('div') || nowBar) : null;
-    if (barTarget && !document.getElementById('btn-smart-fs')) {
-        const fsBtn = document.createElement('button');
-        fsBtn.id = 'btn-smart-fs';
-        fsBtn.type = 'button';
-        fsBtn.className = 'btn-settings';
-        fsBtn.style.cssText = 'background:#10b981;color:#052e16;border-color:#10b981;font-weight:700;';
-        fsBtn.innerText = '⛶ Tela Cheia';
-        fsBtn.onclick = toggleSmartFullscreen;
-        barTarget.appendChild(fsBtn);
-    }
-});
-  
 </script>
 </body>
 </html>
