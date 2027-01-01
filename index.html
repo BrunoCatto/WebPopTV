@@ -605,17 +605,19 @@ function renderList() {
         return;
     }
 
-        filtered.forEach(item => {
+            renderFeaturedStrip(list);
+
+    filtered.forEach(item => {
         const div = document.createElement('div');
         div.className = 'item-card';
         div.tabIndex = 0;
 
-                      const fav = isFavorite(item);
+        const fav = isFavorite(item);
         const kindBadge = isSpecial ? `<span class="type-pill">${MEDIA_TYPE_LABELS[item.mediaType] || ''}</span>` : '';
         const epTag = (currentTab === 'history' && item.epIndex !== null && item.epIndex !== undefined)
             ? ` • Ep. ${item.epIndex + 1}` : '';
 
-                const safeTitle = String(item.title || '').replace(/"/g, '&quot;');
+        const safeTitle = String(item.title || '').replace(/"/g, '&quot;');
         const safeCat = String(item.category || '').replace(/"/g, '&quot;');
         const imgTag = `<img src="${getSmartThumb(item)}"
             alt="${safeTitle}"
@@ -726,21 +728,22 @@ function checkYtThumb(imgEl) {
 // ==========================================
 // 1. FAIXA RÁPIDA: EM DESTAQUE AGORA
 // ==========================================
-function renderFeaturedStrip(allItems) {
-    const list = document.getElementById('item-list') || document.querySelector('.item-list');
+function renderFeaturedStrip(listEl) {
+    const list = (listEl && listEl.nodeType === 1) ? listEl : (document.getElementById('item-list') || document.querySelector('.item-card')?.parentElement);
     if (!list || !list.parentElement) return;
 
     const oldStrip = document.getElementById('featured-now-strip');
     if (oldStrip) oldStrip.remove();
 
     if (typeof currentTab !== 'undefined' && currentTab !== 'tv') return;
+    if (typeof OFFICIAL_24H_CHANNELS === 'undefined') return;
 
-    const featured = (allItems || []).filter(i => i.isFeatured).slice(0, 8);
+    const featured = OFFICIAL_24H_CHANNELS.filter(i => i.isFeatured).slice(0, 8);
     if (!featured.length) return;
 
     const strip = document.createElement('div');
     strip.id = 'featured-now-strip';
-    strip.style.cssText = 'padding:8px 10px;border-bottom:1px solid #1e293b;background:#0b1120;';
+    strip.style.cssText = 'padding:8px 10px;border-bottom:1px solid #1e293b;background:#0b1120;flex-shrink:0;';
     strip.innerHTML = '<div style="font-size:.72rem;font-weight:700;color:#10b981;margin-bottom:6px;letter-spacing:.4px;">🔥 EM DESTAQUE AGORA</div>' +
         '<div id="featured-chips" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin;"></div>';
 
@@ -756,6 +759,9 @@ function renderFeaturedStrip(allItems) {
         btn.onclick = () => selectItem(ch, null);
         chipsBox.appendChild(btn);
     });
+
+    list.parentElement.insertBefore(strip, list);
+}
 
     list.parentElement.insertBefore(strip, list);
 }
