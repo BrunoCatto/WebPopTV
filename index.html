@@ -141,14 +141,18 @@
   ::-webkit-scrollbar-thumb:hover { background: #10b981; }
 </style>
 
- <style id="cinetv-mobile-netflix">
-@media (max-width: 768px) {
-  html, body {
-    height: auto !important;
-    min-height: 100vh !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    padding-bottom: 72px !important;
+   /* Garante que o botão de Atualizar e Apoiar continuem visíveis no topo do celular */
+  header button:not(.nav-btn),
+  .topbar button:not(.nav-btn),
+  #btn-refresh,
+  .btn-refresh {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: static !important;
+    padding: 6px 10px !important;
+    font-size: 0.78rem !important;
+    z-index: 9995 !important;
   }
 
   /* Libera a altura dos contêineres principais para o catálogo expandir */
