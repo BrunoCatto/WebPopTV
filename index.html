@@ -664,9 +664,13 @@ function playFirstAvailable() {
 
  function getSmartThumb(item, forceFallback) {
     var url = (item && item.thumb) ? String(item.thumb) : '';
-    var isBrokenShortUrl = (url.indexOf('ytimg.com') !== -1 && url.indexOf('/vi/') === -1);
+    var isBrokenUrl = (
+        (url.indexOf('ytimg.com') !== -1 && url.indexOf('/vi/') === -1) ||
+        url.indexOf('x1colegal.com') !== -1 ||
+        url.indexOf('eswqkrogupaisirwcsys.supabase.co') !== -1
+    );
 
-    if (!forceFallback && url.indexOf('https://') === 0 && !isBrokenShortUrl) {
+    if (!forceFallback && url.indexOf('https://') === 0 && !isBrokenUrl) {
         return url;
     }
 
