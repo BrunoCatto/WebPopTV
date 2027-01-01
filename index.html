@@ -161,13 +161,25 @@
   </div>
 </div>
 <script>
-const ARCHIVE = 'https://' + 'archive.org';
-const IPTV_BASE = 'https://' + 'iptv-org.github.io/iptv';
 const IPTV_SOURCES = [
     IPTV_BASE + '/countries/br.m3u',
     IPTV_BASE + '/categories/documentary.m3u',
     IPTV_BASE + '/categories/science.m3u',
-    IPTV_BASE + '/categories/movies.m3u'
+    IPTV_BASE + '/categories/movies.m3u',
+    IPTV_BASE + '/categories/animation.m3u', // NOVO: Desenhos abertos/FAST
+    IPTV_BASE + '/categories/comedy.m3u'     // NOVO: Comédia e séries FAST
+];
+
+const OFFICIAL_24H_CHANNELS = [
+    // Desenhos Atuais & Infantis (IDs Reais dos Canais Oficiais no YouTube)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_monica', ytId: 'live_stream?channel=UCV4XcEqBswMCryorV_gNENw', title: '🧸 Turma da Mônica (Ao Vivo 24h)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_galinha', ytId: 'live_stream?channel=UCBAb_DK4GYZqZR9MFA7y2Xg', title: '🧸 Galinha Pintadinha (Ao Vivo 24h)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_bita', ytId: 'live_stream?channel=UC0cGVh96osM7yqMu0ENSKKQ', title: '🧸 Mundo Bita (Ao Vivo 24h)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_peppa', ytId: 'embed/U0IzM0s4msI', title: '🧸 Peppa Pig Brasil (Ao Vivo)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+
+    // Séries, Reality & Variedades (Playlists Oficiais Reais de Episódios Completos)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_brasil', ytId: 'videoseries?list=PLaykzhmFt3JCnXMda1JIg8GVMPXkb-G1-', title: '🎬 A&E Brasil — Episódios Completos (Quem Dá Mais / Séries)', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_monica_eps', ytId: 'videoseries?list=PLWduEF1R_tVZYNTH8ajFOEDkDT_hfIQL9', title: '🧸 Turma da Mônica — Maratona Todos os Episódios', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true }
 ];
 
 let currentTab = 'tv';
@@ -337,10 +349,13 @@ async function loadTV() {
             }
         });
 
-        // Coloca os canais de Cinema 24h em destaque no topo da lista
-        channels.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+                // Soma os canais 24h oficiais aos canais M3U já carregados
+        const allChannels = [...OFFICIAL_24H_CHANNELS, ...channels];
 
-        dataCache.tv = channels;
+        // Coloca os canais 24h e de Cinema FAST em destaque no topo da lista
+        allChannels.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+
+        dataCache.tv = allChannels;
         populateCategories();
         renderList();
     } catch (e) {
@@ -574,9 +589,14 @@ async function selectItem(item, el) {
     if (el) el.classList.add('active');
     showOverlay('hide');
     const targetType = item.mediaType || currentTab;
-    if (targetType === 'tv') {
+        if (targetType === 'tv') {
         addToHistory({ ...item, mediaType: 'tv' });
-        playVideo(item.url, 'hls', item.title);
+        if (item.source === 'youtube' && item.ytId) {
+            playYouTubeEmbed(item.ytId, item.title);
+        } else {
+            playVideo(item.url, 'hls', item.title);
+        }
+    }
     } else if (targetType === 'movies') {
         addToHistory({ ...item, mediaType: 'movies' });
         if (item.source === 'youtube' && item.ytId) {
@@ -786,12 +806,16 @@ function playInWeb(url, type, title) {
 function playYouTubeEmbed(ytPath, title) {
     const video = document.getElementById('video');
     const ytFrame = document.getElementById('yt-frame');
+    const extBtn = document.getElementById('btn-launch-ext');
+    if (extBtn) extBtn.style.display = 'none';
+
     if (hls) { hls.destroy(); hls = null; }
     if (video) { video.pause(); video.removeAttribute('src'); video.style.display = 'none'; }
     showOverlay('hide');
     if (ytFrame) {
         ytFrame.style.display = 'block';
-        ytFrame.src = 'https://' + 'https://youtube-nocookie.com' + ytPath + (ytPath.includes('?') ? '&autoplay=1' : '?autoplay=1');
+        const cleanPath = ytPath.startsWith('/') ? ytPath : '/' + ytPath;
+        ytFrame.src = 'https://youtube-nocookie.com' + cleanPath + (cleanPath.includes('?') ? '&autoplay=1' : '?autoplay=1');
     }
     if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
     if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = 'YOUTUBE OFICIAL';
