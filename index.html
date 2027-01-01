@@ -173,14 +173,15 @@ const IPTV_SOURCES = [
 ];
 
 const OFFICIAL_24H_CHANNELS = [
-    // Desenhos Atuais & Infantis (Playlists Oficiais Verificadas - Sem Erro 403)
-    { source: 'youtube', mediaType: 'tv', id: 'yt_monica', ytId: '/videoseries?list=PLWduEF1R_tVZYNTH8ajFOEDkDT_hfIQL9', title: '🧸 Turma da Mônica — Maratona Oficial', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_galinha', ytId: '/videoseries?list=PLs6E2G_r_16-c04Z3S6K84-y_5vF2r9H-', title: '🧸 Galinha Pintadinha — Maratona Oficial', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_bita', ytId: '/videoseries?list=PLm898F6s4a40yS0kY3Q_W6B9W40vJ9L_d', title: '🧸 Mundo Bita — Maratona Musical', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_peppa', ytId: '/U0IzM0s4msI', title: '🧸 Peppa Pig Brasil (Ao Vivo)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    // Desenhos Atuais & Infantis (Playlists Automáticas "UU" = Sempre os vídeos mais novos do canal)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_monica_live', ytId: 'videoseries?list=UUV4XcEqBswMCryorV_gNENw', title: '🧸 Turma da Mônica — Últimos Episódios (Auto)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_galinha', ytId: 'videoseries?list=UUBAb_DK4GYZqZR9MFA7y2Xg', title: '🧸 Galinha Pintadinha — Lançamentos & Clipes (Auto)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_peppa', ytId: 'videoseries?list=UUvD9GB-E4q_TuMpwUtFBhLA', title: '🧸 Peppa Pig Brasil — Novos Episódios (Auto)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_bita', ytId: 'videoseries?list=PLnsTup3YJ74GiWqOwzHeQOwHnxHA5nSTe', title: '🧸 Mundo Bita — Maratona Completa', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
 
-    // Séries, Reality & Variedades (Playlists Oficiais Contínuas)
-    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_brasil', ytId: '/videoseries?list=PLaykzhmFt3JCnXMda1JIg8GVMPXkb-G1-', title: '🎬 A&E Brasil — Episódios Completos (Quem Dá Mais / Séries)', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true }
+    // Séries, Reality & Variedades (Playlists Oficiais de Episódios Completos)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_brasil', ytId: 'videoseries?list=PLaykzhmFt3JCnXMda1JIg8GVMPXkb-G1-', title: '🎬 A&E Brasil — Episódios Completos (Quem Dá Mais / Séries)', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_48h', ytId: 'videoseries?list=PLaykzhmFt3JB2yaLE-edRc__gYhapwaFf', title: '🎬 A&E Brasil — As Primeiras 48 Horas', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true }
 ];
 
 let currentTab = 'tv';
