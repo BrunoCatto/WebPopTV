@@ -141,106 +141,58 @@
   ::-webkit-scrollbar-thumb:hover { background: #10b981; }
 </style>
 
-<style id="cinetv-mobile-netflix">
+<style id="cinetv-mobile-overlay-player">
 @media (max-width: 768px) {
-  html, body {
-    height: auto !important;
-    min-height: 100vh !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    padding-bottom: 72px !important;
+  /* 1. Esconde o bloco do vídeo quando o usuário está navegando na lista */
+  body:not(.mobile-player-open) div:has(> #yt-frame),
+  body:not(.mobile-player-open) div:has(> #video) {
+    display: none !important;
   }
 
-  /* Libera a altura dos contêineres principais para o catálogo expandir */
-  .main, .layout, .container, .app-body, main {
-    display: block !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  /* Cabeçalho superior no celular: mantém Logo + Atualizar + Apoiar visíveis */
-  header, .topbar {
+  /* 2. Quando toca em um canal, abre o bloco do vídeo em TELA CHEIA por cima de tudo */
+  body.mobile-player-open div:has(> #yt-frame),
+  body.mobile-player-open div:has(> #video) {
     display: flex !important;
-    flex-wrap: wrap !important;
+    flex-direction: column !important;
+    justify-content: center !important;
     align-items: center !important;
-    justify-content: space-between !important;
-    gap: 6px !important;
-    padding: 8px 10px !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 60px !important; /* Deixa espaço para a barra de controles embaixo */
+    width: 100vw !important;
+    height: calc(100dvh - 60px) !important;
+    background: #000000 !important;
+    z-index: 99998 !important;
+    margin: 0 !important;
+    padding: 0 !important;
   }
 
-  /* Barra de abas fixa no rodapé (estilo App) */
-  header nav, .topbar nav, .nav-tabs {
+  /* 3. Força o vídeo/iframe a ocupar 100% desse espaço preto */
+  body.mobile-player-open #yt-frame,
+  body.mobile-player-open #video {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  /* 4. Fixa a barra de controles (.now-bar) no rodapé da tela cheia */
+  body.mobile-player-open .now-bar {
+    display: flex !important;
     position: fixed !important;
     bottom: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    background: rgba(9, 13, 22, 0.96) !important;
-    backdrop-filter: blur(12px);
-    border-top: 1px solid #1e293b !important;
-    display: flex !important;
-    justify-content: space-around !important;
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) !important;
-    z-index: 9990 !important;
-  }
-  .nav-btn {
-    flex: 1 !important;
-    font-size: 0.72rem !important;
-    padding: 6px 4px !important;
-    text-align: center !important;
-  }
-
-  /* Mantém o botão Atualizar e Apoiar visíveis no topo do celular */
-  header button:not(.nav-btn),
-  .topbar button:not(.nav-btn),
-  .btn-settings {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    position: static !important;
-    padding: 5px 8px !important;
-    font-size: 0.74rem !important;
-  }
-
-  /* Esconde a coluna inteira do player enquanto navega no catálogo */
-  body:not(.mobile-player-open) .player-section,
-  body:not(.mobile-player-open) .player-col,
-  body:not(.mobile-player-open) .player-wrap,
-  body:not(.mobile-player-open) .player-container,
-  body:not(.mobile-player-open) #player-area,
-  body:not(.mobile-player-open) .now-bar {
-    display: none !important;
-  }
-
-  /* Abre o player preso no topo somente quando tocar em um conteúdo */
-  body.mobile-player-open .player-section,
-  body.mobile-player-open .player-col,
-  body.mobile-player-open .player-wrap,
-  body.mobile-player-open .player-container,
-  body.mobile-player-open #player-area {
-    display: block !important;
-    position: sticky !important;
-    top: 0 !important;
-    width: 100% !important;
-    z-index: 900 !important;
+    height: 60px !important;
     background: #090d16 !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
-  }
-  body.mobile-player-open .now-bar {
-    display: flex !important;
-    padding: 8px 10px !important;
-    gap: 8px !important;
-  }
-
-  /* Expande a lista de canais/fileiras para 100% da tela */
-  aside, .sidebar, #sidebar, .list-col, #list {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: visible !important;
-    border: none !important;
+    border-top: 1px solid #1e293b !important;
+    z-index: 99999 !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 12px !important;
   }
 }
 </style>
