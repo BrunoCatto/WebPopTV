@@ -1100,6 +1100,63 @@ function playYouTubeEmbed(ytPath, title) {
     if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
     if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = 'YOUTUBE OFICIAL';
 }
+
+  function setupRemoteControl() {
+    document.addEventListener('keydown', (e) => {
+        const video = document.getElementById('video');
+        const ytFrame = document.getElementById('yt-frame');
+        if (e.key === 'Escape' || (e.key === 'Backspace' && document.activeElement.tagName !== 'INPUT')) {
+            if (document.fullscreenElement) { document.exitFullscreen().catch(() => {}); e.preventDefault(); return; }
+            if (document.getElementById('settings-modal').style.display === 'flex') { closeSettingsModal(); e.preventDefault(); return; }
+            if (document.getElementById('donate-modal').style.display === 'flex') { closeDonateModal(); e.preventDefault(); return; }
+        }
+        if ((e.key === 'f' || e.key === 'F') && document.activeElement.tagName !== 'INPUT') {
+            const targetFs = (ytFrame && ytFrame.style.display !== 'none') ? ytFrame : video;
+            if (!document.fullscreenElement && targetFs) targetFs.requestFullscreen().catch(() => {});
+            else document.exitFullscreen().catch(() => {});
+            e.preventDefault(); return;
+        }
+        if ((e.key === 'm' || e.key === 'M') && document.activeElement.tagName !== 'INPUT') {
+            if (video) video.muted = !video.muted;
+            e.preventDefault(); return;
+        }
+        if (e.key === 'PageUp' || e.key === 'PageDown' || e.key === 'ChannelUp' || e.key === 'ChannelDown') {
+            const activeCard = document.querySelector('#list .item-card.active');
+            const next = (e.key === 'PageDown' || e.key === 'ChannelDown')
+                ? (activeCard ? activeCard.nextElementSibling : document.querySelector('#list .item-card'))
+                : (activeCard ? activeCard.previousElementSibling : null);
+            if (next && next.classList.contains('item-card')) { next.click(); next.focus(); next.scrollIntoView({ block: 'nearest' }); }
+            e.preventDefault(); return;
+        }
+        const active = document.activeElement;
+        if (!active || active === document.body) return;
+        if (e.key === 'Enter' && (active.classList.contains('item-card') || active.classList.contains('ep-btn'))) {
+            active.click(); e.preventDefault(); return;
+        }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            if (active.classList.contains('item-card') || active.classList.contains('ep-btn')) {
+                const sib = e.key === 'ArrowDown' ? active.nextElementSibling : active.previousElementSibling;
+                if (sib) { sib.focus(); sib.scrollIntoView({ block: 'nearest' }); e.preventDefault(); }
+            } else if (active.classList.contains('nav-btn') && e.key === 'ArrowDown') {
+                const first = document.querySelector('#list .item-card');
+                if (first) { first.focus(); e.preventDefault(); }
+            }
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+            if (active.classList.contains('nav-btn')) {
+                const sib = e.key === 'ArrowRight' ? active.nextElementSibling : active.previousElementSibling;
+                if (sib && sib.classList.contains('nav-btn')) { sib.focus(); e.preventDefault(); }
+            } else if (active.classList.contains('item-card') && e.key === 'ArrowRight') {
+                const epBox = document.getElementById('episodes-box');
+                const target = (epBox && epBox.style.display === 'flex') ? epBox.querySelector('.ep-btn') : video;
+                if (target) { target.focus(); e.preventDefault(); }
+            } else if (active.classList.contains('ep-btn') && e.key === 'ArrowLeft') {
+                const card = document.querySelector('#list .item-card.active') || document.querySelector('#list .item-card');
+                if (card) { card.focus(); e.preventDefault(); }
+            }
+        }
+    });
+}
+
   
 const PIX_KEY = 'd8a6f2eb-9ee1-4c74-b9ca-020d273979f5';
 
