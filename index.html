@@ -589,14 +589,13 @@ async function selectItem(item, el) {
     if (el) el.classList.add('active');
     showOverlay('hide');
     const targetType = item.mediaType || currentTab;
-        if (targetType === 'tv') {
+    if (targetType === 'tv') {
         addToHistory({ ...item, mediaType: 'tv' });
         if (item.source === 'youtube' && item.ytId) {
             playYouTubeEmbed(item.ytId, item.title);
         } else {
             playVideo(item.url, 'hls', item.title);
         }
-    }
     } else if (targetType === 'movies') {
         addToHistory({ ...item, mediaType: 'movies' });
         if (item.source === 'youtube' && item.ytId) {
