@@ -616,7 +616,7 @@ function renderList() {
         const epTag = (currentTab === 'history' && item.epIndex !== null && item.epIndex !== undefined)
             ? ` • Ep. ${item.epIndex + 1}` : '';
 
-        const safeTitle = String(item.title || '').replace(/"/g, '&quot;');
+                const safeTitle = String(item.title || '').replace(/"/g, '&quot;');
         const safeCat = String(item.category || '').replace(/"/g, '&quot;');
         const imgTag = `<img src="${getSmartThumb(item)}"
             alt="${safeTitle}"
@@ -624,6 +624,7 @@ function renderList() {
             data-cat="${safeCat}"
             loading="lazy"
             style="width:42px;height:42px;object-fit:cover;border-radius:6px;flex-shrink:0;"
+            onload="checkYtThumb(this)"
             onerror="handleThumbError(this)">`;
 
         div.innerHTML = `${imgTag}<div class="item-info"><div class="item-title">${item.title}</div><div class="item-sub">${kindBadge}<span>${item.category}${epTag}</span></div></div><button type="button" class="fav-btn ${fav ? 'is-fav' : ''}" title="${fav ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos'}">${fav ? '★' : '☆'}</button>`;
@@ -661,48 +662,50 @@ function playFirstAvailable() {
     if (firstCard) firstCard.click();
 }
 
-  function getSmartThumb(item, forceFallback = false) {
-    if (!forceFallback && item && item.thumb && item.thumb.startsWith('https://')) {
+ function getSmartThumb(item, forceFallback) {
+    if (!forceFallback && item && item.thumb && item.thumb.indexOf('https://') === 0) {
         return item.thumb;
     }
 
-    const title = (item && item.title) ? item.title : 'TV';
-    const clean = title.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
-    const initials = clean.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase() || 'TV';
+    var title = (item && item.title) ? String(item.title) : 'TV';
+    var clean = title.replace(/[^\w\sÀ-ÿ-]/g, '').trim();
+    var parts = clean.split(/\s+/);
+    var initials = ((parts[0] ? parts[0][0] : '') + (parts[1] ? parts[1][0] : '')).toUpperCase() || 'TV';
 
-    const colors = {
-        'Notícias': ['#dc2626', '#7f1d1d', '📰'],
-        '🧸 Desenhos 24h (Oficial)': ['#f59e0b', '#b45309', '🧸'],
-        '🎬 Séries & Reality 24h (Oficial)': ['#2563eb', '#1e3a8a', '🎬'],
-        '⛩️ Animes 24h (Oficial)': ['#7c3aed', '#4c1d95', '⛩️'],
-        'Esportes': ['#16a34a', '#14532d', '⚽'],
-        'Música': ['#db2777', '#831843', '🎵'],
-        '🇧🇷 Filmes Dublados (YouTube Oficial)': ['#e11d48', '#881337', '🍿'],
-        '🌐 Plataformas AVOD Grátis (Sem Login)': ['#0284c7', '#0c4a6e', '🌐']
-    };
+    var cat = (item && item.category) ? item.category : '';
+    var c1 = '#334155', c2 = '#0f172a';
 
-    const [c1, c2, icon] = colors[item && item.category] || ['#334155', '#0f172a', '📺'];
-    const svg = `<svg xmlns="http://w3.org" width="320" height="180" viewBox="0 0 320 180">
-        <defs>
-            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="${c1}"/>
-                <stop offset="100%" stop-color="${c2}"/>
-            </linearGradient>
-        </defs>
-        <rect width="320" height="180" fill="url(#g)"/>
-        <text x="160" y="82" font-size="40" text-anchor="middle" fill="#fff">${icon}</text>
-        <text x="160" y="132" font-family="sans-serif" font-weight="bold" font-size="24" text-anchor="middle" fill="#ffffff" opacity="0.92">${initials}</text>
-    </svg>`;
+    if (cat.indexOf('Notícias') !== -1) { c1 = '#dc2626'; c2 = '#7f1d1d'; }
+    else if (cat.indexOf('Desenhos') !== -1) { c1 = '#f59e0b'; c2 = '#b45309'; }
+    else if (cat.indexOf('Séries') !== -1) { c1 = '#2563eb'; c2 = '#1e3a8a'; }
+    else if (cat.indexOf('Animes') !== -1) { c1 = '#7c3aed'; c2 = '#4c1d95'; }
+    else if (cat.indexOf('Esportes') !== -1) { c1 = '#16a34a'; c2 = '#14532d'; }
+    else if (cat.indexOf('Música') !== -1) { c1 = '#db2777'; c2 = '#831843'; }
+    else if (cat.indexOf('Filmes') !== -1) { c1 = '#e11d48'; c2 = '#881337'; }
+    else if (cat.indexOf('AVOD') !== -1) { c1 = '#0284c7'; c2 = '#0c4a6e'; }
 
-    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    var svg = '<svg xmlns="http://w3.org" width="120" height="120" viewBox="0 0 120 120">' +
+        '<rect width="120" height="120" rx="12" fill="' + c1 + '"/>' +
+        '<rect x="0" y="60" width="120" height="60" fill="' + c2 + '" opacity="0.45"/>' +
+        '<text x="60" y="72" font-family="Arial,sans-serif" font-weight="bold" font-size="38" text-anchor="middle" fill="#ffffff">' + initials + '</text>' +
+        '</svg>';
+
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
 function handleThumbError(imgEl) {
     imgEl.onerror = null;
+    imgEl.onload = null;
     imgEl.src = getSmartThumb({
-        title: imgEl.dataset.title || 'TV',
-        category: imgEl.dataset.cat || ''
+        title: imgEl.getAttribute('data-title') || 'TV',
+        category: imgEl.getAttribute('data-cat') || ''
     }, true);
+}
+
+function checkYtThumb(imgEl) {
+    if (imgEl.naturalWidth === 120 && imgEl.src.indexOf('ytimg.com') !== -1) {
+        handleThumbError(imgEl);
+    }
 }
  
 async function selectItem(item, el) {
