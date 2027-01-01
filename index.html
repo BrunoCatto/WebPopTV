@@ -1060,8 +1060,7 @@ function playInWeb(url, type, title) {
             video.play().catch(() => {});
         } else {
             setOffline();
-        }
-    } else {
+        }    } else {
         video.src = finalUrl;
         video.onerror = setOffline;
         video.play().catch(() => {});
@@ -1070,7 +1069,7 @@ function playInWeb(url, type, title) {
 
 function playYouTubeEmbed(ytPath, title) {
     const video = document.getElementById('video');
-    const ytFrame = document.getElementById('yt-frame');
+    let ytFrame = document.getElementById('yt-frame');
     const extBtn = document.getElementById('btn-launch-ext');
     const extBox = document.getElementById('ext-redirect-box');
     if (extBtn) extBtn.style.display = 'none';
@@ -1079,24 +1078,29 @@ function playYouTubeEmbed(ytPath, title) {
     if (hls) { hls.destroy(); hls = null; }
     if (video) { video.pause(); video.removeAttribute('src'); video.style.display = 'none'; }
     showOverlay('hide');
-    if (ytFrame) {
-        ytFrame.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
-        ytFrame.setAttribute('allowfullscreen', 'true');
-        ytFrame.allowFullscreen = true;
-        ytFrame.style.display = 'block';
 
+    if (ytFrame && ytFrame.parentElement) {
         let cleanPath = ytPath.replace(/^\/+/, '');
         if (!cleanPath.startsWith('embed/')) {
             cleanPath = 'embed/' + cleanPath;
         }
-        ytFrame.src = 'https://www.' + 'youtube.com/' + cleanPath + (cleanPath.includes('?') ? '&autoplay=1&rel=0&fs=1' : '?autoplay=1&rel=0&fs=1');
+        const finalSrc = 'https://www.' + 'youtube.com/' + cleanPath + (cleanPath.includes('?') ? '&autoplay=1&rel=0&fs=1' : '?autoplay=1&rel=0&fs=1');
+
+        const newFrame = document.createElement('iframe');
+        newFrame.id = 'yt-frame';
+        newFrame.style.cssText = ytFrame.style.cssText || 'width:100%;height:100%;border:0;';
+        newFrame.style.display = 'block';
+        newFrame.setAttribute('allow', 'autoplay; encrypted-media; fullscreen; picture-in-picture');
+        newFrame.setAttribute('allowfullscreen', '');
+        newFrame.allowFullscreen = true;
+        newFrame.src = finalSrc;
+
+        ytFrame.parentElement.replaceChild(newFrame, ytFrame);
     }
     if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
     if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = 'YOUTUBE OFICIAL';
 }
-    });
-}
-
+  
 const PIX_KEY = 'd8a6f2eb-9ee1-4c74-b9ca-020d273979f5';
 
 function openDonateModal() {
