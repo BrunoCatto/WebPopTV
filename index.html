@@ -168,8 +168,9 @@ const IPTV_SOURCES = [
     IPTV_BASE + '/categories/documentary.m3u',
     IPTV_BASE + '/categories/science.m3u',
     IPTV_BASE + '/categories/movies.m3u',
-    IPTV_BASE + '/categories/animation.m3u', // NOVO: Desenhos abertos/FAST
-    IPTV_BASE + '/categories/comedy.m3u'     // NOVO: Comédia e séries FAST
+    IPTV_BASE + '/categories/animation.m3u',
+    IPTV_BASE + '/categories/comedy.m3u',
+    IPTV_BASE + '/categories/sports.m3u' // NOVO: Esportes abertos e FAST
 ];
 
 const OFFICIAL_24H_CHANNELS = [
@@ -186,6 +187,20 @@ const OFFICIAL_24H_CHANNELS = [
     { source: 'youtube', mediaType: 'tv', id: 'yt_picapau_hipno', ytId: 'or5h9OugzLI', title: '🔴 Pica-Pau & Amigos — Live 24/7', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_bob_esponja', ytId: 'Mivk2p9LFEI', title: '🔴 Bob Esponja em Português — Maratona Ao Vivo', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
 
+    // Esportes Ao Vivo & Transmissões Oficiais (YouTube Oficial - Auto-atualizável)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_cazetv', ytId: 'videoseries?list=UUZiYbVptd3PVPf4f6eR6UaQ', title: '⚽ CazéTV — Transmissões & Programas Ao Vivo', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_cazetv2', ytId: 'videoseries?list=UUP-vp1zdHOa9k2hN_nMT9TA', title: '⚽ CazéTV 2 — Jogos & Eventos Ao Vivo', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_canal_goat', ytId: 'videoseries?list=UU_oToDrJ6uca7d1dFVBmLtg', title: '🐐 Canal GOAT — Futebol & Esportes Ao Vivo', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_nsports', ytId: 'videoseries?list=UU92538742938472938472', title: '🏆 N Sports — Transmissões Esportivas Ao Vivo', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
+
+    // Música & Rádios 24/7 Ao Vivo
+    { source: 'youtube', mediaType: 'tv', id: 'yt_lofi_girl', ytId: 'jfKfPfyJRdk', title: '🎧 Lofi Girl — Rádio Beats 24/7 (Relaxar / Estudar)', thumb: 'https://ytimg.com', category: 'Música', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_lofi_synth', ytId: '4xDzrJKXOOY', title: '🌌 Synthwave Radio — Rádio Eletrônica & Retrô 24/7', thumb: 'https://ytimg.com', category: 'Música', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_sertanejo_24h', ytId: 'videoseries?list=PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m', title: '🎶 Top Brasil — Clipes & Sucessos 24h (Oficial)', thumb: 'https://ytimg.com', category: 'Música', isFeatured: true },
+
+    // ... MANTENHA AQUI TODOS OS SEUS CANAIS ANTERIORES (Notícias, Desenhos e Séries) ...
+
+  
     // Playlists Oficiais de Episódios Completos (Todos os anteriores + novos)
     { source: 'youtube', mediaType: 'tv', id: 'yt_monica_todos', ytId: 'videoseries?list=PLWduEF1R_tVZYNTH8ajFOEDkDT_hfIQL9', title: '🧸 Turma da Mônica — Todos os Episódios Completos', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_tom_jerry', ytId: 'videoseries?list=PL3xmbRfwl4FGi-ld7iY3Y9dHSPqquPy5L', title: '🧸 Tom & Jerry em Português — WB Kids Oficial', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
