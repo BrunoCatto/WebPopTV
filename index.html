@@ -173,15 +173,14 @@ const IPTV_SOURCES = [
 ];
 
 const OFFICIAL_24H_CHANNELS = [
-    // Desenhos Atuais & Infantis (IDs Reais dos Canais Oficiais no YouTube)
-    { source: 'youtube', mediaType: 'tv', id: 'yt_monica', ytId: 'live_stream?channel=UCV4XcEqBswMCryorV_gNENw', title: '🧸 Turma da Mônica (Ao Vivo 24h)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_galinha', ytId: 'live_stream?channel=UCBAb_DK4GYZqZR9MFA7y2Xg', title: '🧸 Galinha Pintadinha (Ao Vivo 24h)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_bita', ytId: 'live_stream?channel=UC0cGVh96osM7yqMu0ENSKKQ', title: '🧸 Mundo Bita (Ao Vivo 24h)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_peppa', ytId: 'embed/U0IzM0s4msI', title: '🧸 Peppa Pig Brasil (Ao Vivo)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    // Desenhos Atuais & Infantis (Playlists Oficiais Verificadas - Sem Erro 403)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_monica', ytId: '/videoseries?list=PLWduEF1R_tVZYNTH8ajFOEDkDT_hfIQL9', title: '🧸 Turma da Mônica — Maratona Oficial', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_galinha', ytId: '/videoseries?list=PLs6E2G_r_16-c04Z3S6K84-y_5vF2r9H-', title: '🧸 Galinha Pintadinha — Maratona Oficial', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_bita', ytId: '/videoseries?list=PLm898F6s4a40yS0kY3Q_W6B9W40vJ9L_d', title: '🧸 Mundo Bita — Maratona Musical', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_peppa', ytId: '/U0IzM0s4msI', title: '🧸 Peppa Pig Brasil (Ao Vivo)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
 
-    // Séries, Reality & Variedades (Playlists Oficiais Reais de Episódios Completos)
-    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_brasil', ytId: 'videoseries?list=PLaykzhmFt3JCnXMda1JIg8GVMPXkb-G1-', title: '🎬 A&E Brasil — Episódios Completos (Quem Dá Mais / Séries)', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_monica_eps', ytId: 'videoseries?list=PLWduEF1R_tVZYNTH8ajFOEDkDT_hfIQL9', title: '🧸 Turma da Mônica — Maratona Todos os Episódios', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true }
+    // Séries, Reality & Variedades (Playlists Oficiais Contínuas)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_brasil', ytId: '/videoseries?list=PLaykzhmFt3JCnXMda1JIg8GVMPXkb-G1-', title: '🎬 A&E Brasil — Episódios Completos (Quem Dá Mais / Séries)', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true }
 ];
 
 let currentTab = 'tv';
@@ -816,7 +815,7 @@ function playYouTubeEmbed(ytPath, title) {
     if (ytFrame) {
         ytFrame.style.display = 'block';
         const cleanPath = ytPath.startsWith('/') ? ytPath : '/' + ytPath;
-        ytFrame.src = 'https://youtube-nocookie.com' + cleanPath + (cleanPath.includes('?') ? '&autoplay=1' : '?autoplay=1');
+        ytFrame.src = 'https://youtube.com' + cleanPath + (cleanPath.includes('?') ? '&autoplay=1&rel=0' : '?autoplay=1&rel=0');
     }
     if (document.getElementById('now-title')) document.getElementById('now-title').innerText = title;
     if (document.getElementById('status-badge')) document.getElementById('status-badge').innerText = 'YOUTUBE OFICIAL';
