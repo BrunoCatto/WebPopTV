@@ -143,7 +143,6 @@
 
   <style id="cinetv-mobile-netflix">
 @media (max-width: 768px) {
-  /* 1. Cabeçalho limpo no celular (esconde botões técnicos secundários) */
   header, .topbar {
     padding: 8px 12px !important;
     justify-content: space-between !important;
@@ -169,50 +168,44 @@
     text-align: center !important;
   }
 
-  /* 2. Player preso no topo da tela enquanto rola os canais */
-  .player-wrap, .player-container, #player-area {
+  /* Esconde o player no celular enquanto o usuário navega no catálogo */
+  body:not(.mobile-player-open) .player-wrap,
+  body:not(.mobile-player-open) .player-container,
+  body:not(.mobile-player-open) #player-area,
+  body:not(.mobile-player-open) .now-bar {
+    display: none !important;
+  }
+
+  /* Quando toca em um canal/filme, abre o player no topo com botão de fechar */
+  body.mobile-player-open .player-wrap,
+  body.mobile-player-open .player-container,
+  body.mobile-player-open #player-area {
+    display: block !important;
     position: sticky !important;
     top: 0 !important;
     z-index: 900 !important;
     background: #090d16 !important;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
   }
-
-  /* 3. Barra de controle com botões grandes para o polegar */
-  .now-bar {
+  body.mobile-player-open .now-bar {
+    display: flex !important;
     padding: 8px 10px !important;
     gap: 8px !important;
   }
-  .now-bar button {
-    padding: 8px 12px !important;
-    font-size: 0.8rem !important;
-    border-radius: 8px !important;
+
+  /* Faz a lista ocupar 100% da altura da tela no celular */
+  .sidebar, #sidebar, #list {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
   }
 
-  /* 4. Espaço extra no final para a barra inferior não cobrir o último item */
   body {
     padding-bottom: 68px !important;
   }
-
-  /* 5. Cards maiores e mais fáceis de tocar */
-  .item-card {
-    padding: 10px !important;
-    border-radius: 10px !important;
-    margin-bottom: 6px !important;
-    background: #0f172a !important;
-  }
-  .item-card img {
-    width: 64px !important;
-    height: 44px !important;
-    border-radius: 8px !important;
-  }
-  .item-title {
-    font-size: 0.9rem !important;
-    line-height: 1.25 !important;
-  }
 }
 </style>
-
   
 </head>
 <body>
@@ -1477,6 +1470,51 @@ window.addEventListener('DOMContentLoaded', () => {
         obs.observe(list, { childList: true });
     }
 });
-</script>
+// ==========================================
+// ABRIR E FECHAR PLAYER SOB DEMANDA NO CELULAR
+// ==========================================
+function closeMobilePlayer() {
+    document.body.classList.remove('mobile-player-open');
+    const vid = document.getElementById('video');
+    const yt = document.getElementById('yt-frame');
+    if (vid) vid.pause();
+    if (yt) yt.src = 'about:blank';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    if (window.innerWidth > 768) return;
+
+    // Pausa o autoplay inicial no celular para exibir o catálogo limpo primeiro
+    setTimeout(() => {
+        if (!document.body.classList.contains('mobile-player-open')) {
+            const vid = document.getElementById('video');
+            const yt = document.getElementById('yt-frame');
+            if (vid) vid.pause();
+            if (yt) yt.src = 'about:blank';
+        }
+    }, 350);
+
+    // Adiciona o botão "✕ Fechar Player" na barra inferior no celular
+    const nowBar = document.querySelector('.now-bar > div');
+    if (nowBar && !document.getElementById('btn-close-mobile-player')) {
+        const closeBtn = document.createElement('button');
+        closeBtn.id = 'btn-close-mobile-player';
+        closeBtn.type = 'button';
+        closeBtn.className = 'btn-settings';
+        closeBtn.style.cssText = 'background:#ef4444;color:#fff;border-color:#ef4444;font-weight:700;';
+        closeBtn.innerText = '✕ Fechar';
+        closeBtn.onclick = closeMobilePlayer;
+        nowBar.prepend(closeBtn);
+    }
+
+    // Abre o player somente quando o usuário clicar/tocar em um canal ou chip
+    document.addEventListener('click', (e) => {
+        if (window.innerWidth > 768) return;
+        const clickedItem = e.target.closest('.item-card, #featured-chips button, .ep-btn');
+        if (clickedItem && !e.target.closest('.fav-btn')) {
+            document.body.classList.add('mobile-player-open');
+        }
+    }, true);
+});
 </body>
 </html>
