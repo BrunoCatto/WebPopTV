@@ -1567,6 +1567,34 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     }, true);
 });
+
+// ==========================================
+// GARANTE ATUALIZAR E APOIAR NO TOPO NO CELULAR
+// ==========================================
+window.addEventListener('DOMContentLoaded', () => {
+    if (window.innerWidth > 768) return;
+
+    const topHeader = document.querySelector('header, .topbar');
+    if (!topHeader) return;
+
+    let mobileActions = document.getElementById('mobile-top-actions');
+    if (!mobileActions) {
+        mobileActions = document.createElement('div');
+        mobileActions.id = 'mobile-top-actions';
+        mobileActions.style.cssText = 'display:flex;align-items:center;gap:6px;margin-left:auto;';
+        topHeader.appendChild(mobileActions);
+    }
+
+    const buttons = Array.from(document.querySelectorAll('header button, .topbar button'));
+    buttons.forEach(btn => {
+        const txt = btn.textContent || '';
+        if (txt.includes('Atualizar') || txt.includes('Apoiar') || txt.includes('🔄') || txt.includes('💛')) {
+            btn.style.cssText = 'display:inline-flex !important;align-items:center;gap:4px;padding:5px 9px;font-size:.75rem;border-radius:8px;white-space:nowrap;';
+            mobileActions.appendChild(btn);
+        }
+    });
+});
+  
 </script>
 </body>
 </html>
