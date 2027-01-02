@@ -233,7 +233,7 @@
     </div>
     <div id="list"></div>
   </aside>
-   <div class="content">
+     <div class="content">
     <div class="player-wrap">
       <video id="video" controls playsinline webkit-playsinline preload="auto"></video>
       <iframe id="yt-frame" referrerpolicy="strict-origin-when-cross-origin" style="display:none;width:100%;height:100%;border:none;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>
@@ -245,17 +245,20 @@
           <button class="overlay-btn primary" onclick="playFirstAvailable()">▶ Assistir Agora</button>
           <button class="overlay-btn" onclick="openSettingsModal()">⚙️ Configurar Player / TV</button>
         </div>
-      </div>
-    </div>
-                        <div style="margin-top:16px;font-size:.84rem;color:#9ca3af;">
+        <div style="margin-top:16px;font-size:.84rem;color:#9ca3af;">
           Suporte e contato: <a href="#" class="tg-contact-link" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;text-decoration:none;">@BrunoCatto</a>
         </div>
-
-      </div>
- </div>
       </div>
     </div>
     <div class="now-bar">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <span class="status-badge" id="status-badge">PRONTO</span>
+        <strong id="now-title" style="font-size:.88rem;color:#f8fafc;">Selecione um canal ou filme</strong>
+        <button id="btn-show-eps" class="btn-settings" style="display:none;" onclick="document.getElementById('episodes-box').style.display='flex'">📋 Episódios</button>
+        <button id="btn-launch-ext" class="btn-settings" style="display:none;" onclick="launchCurrentInExternal()">📲 Abrir no App Externo</button>
+      </div>
+      <div style="font-size:.75rem;color:#9ca3af;">Atalhos TV: Ch+/Ch- (Trocar Canal) • F (Tela Cheia) • M (Mudo)</div>
+    </div>
             <div style="display:flex;gap:8px;align-items:center;">
         <button id="btn-show-eps" class="btn-settings" style="display:none;" onclick="document.getElementById('episodes-box').style.display='flex'">📋 Episódios</button>
         <button id="btn-launch-ext" class="btn-settings" style="display:none;" onclick="launchCurrentInExternal()">📲 Abrir no App Externo</button>
@@ -313,9 +316,10 @@ const IPTV_SOURCES = [
 
 const OFFICIAL_24H_CHANNELS = [
     // 1. NOTÍCIAS AO VIVO 24H
-    { source: 'youtube', mediaType: 'tv', id: 'yt_record_news', ytId: 'id7tVBfqFe8', title: '🔴 Record News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
+        // 1. NOTÍCIAS AO VIVO 24H (Live dinâmica pelo ID do canal oficial — não expira)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_record_news', ytId: 'live_stream?channel=UCuiLR4p6wQ3xLEm15pEn1Xw', title: '🔴 Record News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_jp_news', ytId: 'eTz4XgOQaAE', title: '🔴 Jovem Pan News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_sbt_news', ytId: 'JJ4GTB1jHNQ', title: '🔴 SBT News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_sbt_news', ytId: 'live_stream?channel=UC376n347Ob5Lwzq2WGzF1AA', title: '🔴 SBT News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_cnn_brasil', ytId: 'videoseries?list=UUvdwhh_fDyWccR42-rReZLw', title: '🔴 CNN Brasil — Plantão & Programas Ao Vivo', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_band_news', ytId: 'QvxG0kQT8K0', title: '🔴 Band Jornalismo — Telejornais & Ao Vivo', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
 
@@ -336,6 +340,7 @@ const OFFICIAL_24H_CHANNELS = [
     // 3. SÉRIES & REALITY 24H
     { source: 'youtube', mediaType: 'tv', id: 'yt_maratona_aeroporto', ytId: 'PoLY-rc7Plk', title: '✈️ Super-Maratona 24h — Aeroporto, Operação Fronteira & Guerra Verde', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_discovery_full_eps', ytId: 'videoseries?list=PLQtKWvsWFC-ANvO_pz44Jl-_QGmH0vCX4', title: '🌍 Discovery Brasil — Episódios Completos (Largados, Febre do Ouro & Mais)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_history_completos', ytId: 'videoseries?list=PLAr322Yg8UkBB0P8s5BGyK1RkJU_G7byA', title: '🎬 History Brasil — Especiais & Documentários Completos', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_history_completos', ytId: 'videoseries?list=PLAr322Yg8UkCbiZe_4Ns85FyM7Lv45os9', title: '🎬 History Brasil — Episódios Completos (Relíquias, Alienígenas & Mais)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_ae_brasil', ytId: 'videoseries?list=PLaykzhmFt3JCnXMda1JIg8GVMPXkb-G1-', title: '🎬 A&E Brasil — Episódios Completos (Quem Dá Mais / Séries)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_ae_48h', ytId: 'videoseries?list=PLaykzhmFt3JB2yaLE-edRc__gYhapwaFf', title: '🎬 A&E Brasil — As Primeiras 48 Horas (Eps Completos)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
@@ -1394,10 +1399,52 @@ window.addEventListener('DOMContentLoaded', () => {
 // ==========================================
 let isStylingNetflix = false;
 
+// ==========================================
+// FILEIRAS HORIZONTAIS ESTILO NETFLIX NO CELULAR + "VER TODOS"
+// ==========================================
+let isStylingNetflix = false;
+
+function openCategoryFromCarousel(catName) {
+    const select = document.getElementById('category-select');
+    if (!select) return;
+    const optionExists = Array.from(select.options).some(o => o.value === catName);
+    if (optionExists) {
+        select.value = catName;
+        renderList();
+        const list = document.getElementById('list');
+        if (list) list.scrollTop = 0;
+    }
+}
+
+function addBackToAllButton(list) {
+    if (document.getElementById('btn-back-all-cats')) return;
+    const backBtn = document.createElement('button');
+    backBtn.id = 'btn-back-all-cats';
+    backBtn.type = 'button';
+    backBtn.style.cssText = 'width:100%;padding:9px 12px;margin-bottom:8px;background:#1e293b;color:#34d399;border:1px solid #10b981;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;text-align:left;display:flex;align-items:center;gap:6px;';
+    backBtn.innerHTML = '<span>← Voltar para Todas as Categorias</span>';
+    backBtn.onclick = () => {
+        const select = document.getElementById('category-select');
+        if (select) {
+            select.value = 'all';
+            renderList();
+        }
+    };
+    list.prepend(backBtn);
+}
+
 function enhanceMobileNetflixRows() {
     if (window.innerWidth > 768 || isStylingNetflix) return;
     const list = document.getElementById('list');
     if (!list || list.querySelector('.netflix-row-section')) return;
+
+    const selectedCat = document.getElementById('category-select')?.value || 'all';
+    if (selectedCat !== 'all') {
+        isStylingNetflix = true;
+        addBackToAllButton(list);
+        isStylingNetflix = false;
+        return;
+    }
 
     const cards = Array.from(list.querySelectorAll('.item-card'));
     if (cards.length < 6) return;
@@ -1417,13 +1464,22 @@ function enhanceMobileNetflixRows() {
     const frag = document.createDocumentFragment();
 
     catNames.forEach(cat => {
+        const totalInCat = groups[cat].length;
         const section = document.createElement('div');
         section.className = 'netflix-row-section';
         section.style.cssText = 'margin-bottom:14px;';
-        section.innerHTML = `<div style="font-size:.82rem;font-weight:800;color:#e2e8f0;padding:4px 6px 6px;display:flex;justify-content:space-between;align-items:center;">
-            <span>${cat}</span>
-            <span style="font-size:.68rem;color:#64748b;font-weight:500;">Deslize ➔</span>
-        </div>`;
+
+        const headerRow = document.createElement('div');
+        headerRow.style.cssText = 'font-size:.82rem;font-weight:800;color:#e2e8f0;padding:4px 6px 6px;display:flex;justify-content:space-between;align-items:center;';
+        headerRow.innerHTML = `<span>${cat}</span>`;
+
+        const seeAllTopBtn = document.createElement('button');
+        seeAllTopBtn.type = 'button';
+        seeAllTopBtn.style.cssText = 'background:none;border:none;font-size:.72rem;color:#10b981;font-weight:700;cursor:pointer;padding:2px 4px;';
+        seeAllTopBtn.textContent = `Ver todos (${totalInCat}) ➔`;
+        seeAllTopBtn.onclick = () => openCategoryFromCarousel(cat);
+        headerRow.appendChild(seeAllTopBtn);
+        section.appendChild(headerRow);
 
         const row = document.createElement('div');
         row.style.cssText = 'display:flex;gap:10px;overflow-x:auto;padding:2px 6px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;';
@@ -1448,6 +1504,18 @@ function enhanceMobileNetflixRows() {
             row.appendChild(card);
         });
 
+        // Card "Ver todos" ao final da rolagem lateral
+        const seeAllCard = document.createElement('button');
+        seeAllCard.type = 'button';
+        seeAllCard.style.cssText = 'flex:0 0 135px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1px dashed #10b981;border-radius:10px;padding:12px;color:#34d399;cursor:pointer;text-align:center;min-height:132px;';
+        seeAllCard.innerHTML = `
+            <span style="width:36px;height:36px;border-radius:99px;background:rgba(16,185,129,.18);display:flex;align-items:center;justify-content:center;font-size:1.1rem;">➔</span>
+            <span style="font-size:.8rem;font-weight:800;line-height:1.2;">Ver todos</span>
+            <span style="font-size:.68rem;color:#94a3b8;">${totalInCat} itens</span>
+        `;
+        seeAllCard.onclick = () => openCategoryFromCarousel(cat);
+        row.appendChild(seeAllCard);
+
         section.appendChild(row);
         frag.appendChild(section);
     });
@@ -1455,6 +1523,14 @@ function enhanceMobileNetflixRows() {
     list.innerHTML = '';
     list.appendChild(frag);
     isStylingNetflix = false;
+}
+
+function zapChannel(step = 1) {
+    const cards = Array.from(document.querySelectorAll('#list .item-card'));
+    if (!cards.length) return;
+    const activeIdx = cards.findIndex(c => c.classList.contains('active'));
+    const nextIdx = activeIdx === -1 ? 0 : (activeIdx + step + cards.length) % cards.length;
+    cards[nextIdx].click();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -1507,7 +1583,6 @@ function enterLandscapeFullscreenNow() {
     }
 }
 
-// Quando o usuário sair do fullscreen (pelo botão Voltar ou ícone do player), volta para a grade
 document.addEventListener('fullscreenchange', () => {
     if (!document.fullscreenElement && window.innerWidth <= 768) {
         if (screen.orientation && screen.orientation.unlock) {
@@ -1528,7 +1603,6 @@ window.addEventListener('popstate', () => {
 window.addEventListener('DOMContentLoaded', () => {
     if (window.innerWidth > 768) return;
 
-    // 1. Mantém Atualizar e Apoiar visíveis no topo do celular
     const topHeader = document.querySelector('header, .topbar');
     if (topHeader) {
         let mobileActions = document.getElementById('mobile-top-actions');
@@ -1549,7 +1623,6 @@ window.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 2. Pausa o autoplay inicial para mostrar a grade limpa primeiro
     setTimeout(() => {
         if (!document.body.classList.contains('mobile-player-open')) {
             const vid = document.getElementById('video');
@@ -1559,7 +1632,6 @@ window.addEventListener('DOMContentLoaded', () => {
         }
     }, 350);
 
-    // 3. Adiciona o botão "✕ Fechar" na barra inferior caso o navegador bloqueie o fullscreen nativo
     const nowBar = document.querySelector('.now-bar');
     const barTarget = nowBar ? (nowBar.querySelector('div') || nowBar) : null;
     if (barTarget && !document.getElementById('btn-close-mobile-player')) {
@@ -1573,7 +1645,6 @@ window.addEventListener('DOMContentLoaded', () => {
         barTarget.prepend(closeBtn);
     }
 
-    // 4. Ao tocar em qualquer canal, filme ou episódio no celular: abre direto em Fullscreen + Paisagem
     document.addEventListener('click', (e) => {
         if (window.innerWidth > 768) return;
         const clickedItem = e.target.closest('.item-card, #featured-chips button, .ep-btn');
