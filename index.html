@@ -317,12 +317,12 @@ const IPTV_SOURCES = [
 ];
 
 const OFFICIAL_24H_CHANNELS = [
-    // 1. NOTÍCIAS (Playlists automáticas que puxam sempre os telejornais e lives mais recentes sem expirar)
-    { source: 'youtube', mediaType: 'tv', id: 'yt_record_news', ytId: 'videoseries?list=UUuiLR4p6wQ3xLEm15pEn1Xw', title: '🔴 Record News — Ao Vivo & Telejornais', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_jp_news', ytId: 'videoseries?list=UUP391YRAjSOdM_bwievgaZA', title: '🔴 Jovem Pan News — Ao Vivo & Programas', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
-    { source: 'avod', mediaType: 'tv', id: 'yt_sbt_news', url: 'https://youtube.com', title: '🔴 SBT News — Ao Vivo 24h [↗ Abre no YouTube]', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_cnn_brasil', ytId: 'videoseries?list=UUvdwhh_fDyWccR42-rReZLw', title: '🔴 CNN Brasil — Plantão & Programas Ao Vivo', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
-    { source: 'avod', mediaType: 'tv', id: 'yt_band_news', url: 'https://www.youtube.com/@bandjornalismo/live', title: '🔴 Band Jornalismo — Ao Vivo [↗ Abre no YouTube]', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
+       // 1. NOTÍCIAS AO VIVO 24H (Direto no Player HLS do site — sem sair para o YouTube)
+    { source: 'hls', mediaType: 'tv', id: 'hls_record_news', url: 'https://ottera.tv', title: '🔴 Record News — Ao Vivo 24h', thumb: 'https://wikimedia.org', category: 'Notícias', isFeatured: true },
+    { source: 'hls', mediaType: 'tv', id: 'hls_jp_news', url: 'https://cloudfront.net', title: '🔴 Jovem Pan News — Ao Vivo 24h', thumb: 'https://wikimedia.org', category: 'Notícias', isFeatured: true },
+    { source: 'hls', mediaType: 'tv', id: 'hls_cnn_brasil', url: 'https://cnnbrasil.com.br', title: '🔴 CNN Brasil — Ao Vivo 24h', thumb: 'https://wikimedia.org', category: 'Notícias', isFeatured: true },
+    { source: 'hls', mediaType: 'tv', id: 'hls_band_news', url: 'https://uol.com.br', title: '🔴 Band Jornalismo / BandNews — Ao Vivo', thumb: 'https://wikimedia.org', category: 'Notícias', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_sbt_news', ytId: 'live_stream?channel=UC376n347Ob5Lwzq2WGzF1AA', title: '🔴 SBT News — Ao Vivo 24h', thumb: 'https://wikimedia.org', category: 'Notícias', isFeatured: true },
 
     // 2. DESENHOS 24H (OFICIAL PT-BR)
     { source: 'youtube', mediaType: 'tv', id: 'yt_picapau_pizza', ytId: 'videoseries?list=UUiFg-2CjsG_xcSsHNjDeLpw', title: '🔴 Pica-Pau em Português — Maratona Oficial', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
@@ -1167,6 +1167,8 @@ function playVideo(url, type, title) {
 function playInWeb(url, type, title) {
     const video = document.getElementById('video');
     const ytFrame = document.getElementById('yt-frame');
+    const extBox = document.getElementById('ext-redirect-box'); // <--- COLE AQUI
+    if (extBox) extBox.style.display = 'none';                   // <--- E AQUI
     if (ytFrame) { ytFrame.style.display = 'none'; ytFrame.src = ''; }
     if (!video) return;
     video.style.display = 'block';
