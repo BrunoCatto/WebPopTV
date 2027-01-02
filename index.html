@@ -808,17 +808,17 @@ const CHANNEL_LOGOS = {
 };
 
 function getSmartThumb(item, forceFallback) {
-    var url = (item && item.thumb) ? String(item.thumb) : '';
+        var url = (item && item.thumb) ? String(item.thumb) : '';
     var ytId = (item && item.ytId) ? String(item.ytId) : '';
-    var itemId = (item && item.id) ? String(item.id) : '';
+    var coverId = (item && item.coverId) ? String(item.coverId) : '';
     var ytHost = 'https:' + '//i.' + 'https://ytimg.com';
 
-    // 1. Verifica se existe logo oficial mapeado para o canal/playlist
-    if (!forceFallback && itemId && CHANNEL_LOGOS[itemId]) {
-        return CHANNEL_LOGOS[itemId];
+    // Se tiver coverId (para playlists), baixa a capa real desse vídeo do YouTube
+    if (!forceFallback && coverId) {
+        return ytHost + coverId + '/hqdefault.jpg';
     }
 
-        // Reconstrói a capa real do YouTube automaticamente apenas para IDs de vídeo direto (11 caracteres)
+    // Reconstrói a capa real do YouTube automaticamente para vídeos/lives diretos
     if (!forceFallback && ytId && ytId.indexOf('videoseries') === -1 && ytId.indexOf('live_stream') === -1 && url.indexOf('/vi/') === -1) {
         return ytHost + ytId + '/hqdefault.jpg';
     }
