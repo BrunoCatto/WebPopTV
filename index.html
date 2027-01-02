@@ -196,6 +196,8 @@
     border-top: 1px solid #1f2937 !important;
   }
 }
+  .item-card img { background: #1e293b !important; padding: 4px; object-fit: contain !important; }
+
 </style>
 
 </head>
@@ -318,7 +320,7 @@ const OFFICIAL_24H_CHANNELS = [
     // 1. NOTÍCIAS (Playlists automáticas que puxam sempre os telejornais e lives mais recentes sem expirar)
     { source: 'youtube', mediaType: 'tv', id: 'yt_record_news', ytId: 'videoseries?list=UUuiLR4p6wQ3xLEm15pEn1Xw', title: '🔴 Record News — Ao Vivo & Telejornais', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_jp_news', ytId: 'videoseries?list=UUP391YRAjSOdM_bwievgaZA', title: '🔴 Jovem Pan News — Ao Vivo & Programas', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_sbt_news', ytId: 'live_stream?channel=UC376n347Ob5Lwzq2WGzF1AA', title: '🔴 SBT News — Ao Vivo 24h', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
+    { source: 'avod', mediaType: 'tv', id: 'yt_sbt_news', url: 'https://youtube.com', title: '🔴 SBT News — Ao Vivo 24h [↗ Abre no YouTube]', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_cnn_brasil', ytId: 'videoseries?list=UUvdwhh_fDyWccR42-rReZLw', title: '🔴 CNN Brasil — Plantão & Programas Ao Vivo', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_band_news', ytId: 'videoseries?list=UUoa-D_VfMkFrCYodrOC9-mA', title: '🔴 Band Jornalismo — Telejornais & Ao Vivo', thumb: 'https://ytimg.com', category: 'Notícias', isFeatured: true },
 
@@ -774,12 +776,47 @@ function playFirstAvailable() {
     if (firstCard) firstCard.click();
 }
 
+const CHANNEL_LOGOS = {
+    yt_record_news: 'https://wikimedia.org',
+    yt_jp_news: 'https://wikimedia.org',
+    yt_sbt_news: 'https://wikimedia.org',
+    yt_cnn_brasil: 'https://wikimedia.org',
+    yt_band_news: 'https://wikimedia.org',
+    yt_picapau_pizza: 'https://wikimedia.org',
+    yt_bob_esponja: 'https://wikimedia.org',
+    yt_dreamworks_pt: 'https://wikimedia.org',
+    yt_mr_bean_wildbrain: 'https://wikimedia.org',
+    yt_monica_todos: 'https://wikimedia.org',
+    yt_tom_jerry: 'https://wikimedia.org',
+    yt_masha_urso: 'https://wikimedia.org',
+    yt_bita: 'https://ytimg.com',
+    yt_galinha: 'https://wikimedia.org',
+    yt_peppa: 'https://wikimedia.org',
+    yt_maratona_aeroporto: 'https://wikimedia.org',
+    yt_discovery_full_eps: 'https://wikimedia.org',
+    yt_history_completos: 'https://wikimedia.org',
+    yt_ae_brasil: 'https://wikimedia.org',
+    yt_ae_48h: 'https://wikimedia.org',
+    yt_anime_tms_pt: 'https://wikimedia.org',
+    yt_anime_sato: 'https://ytimg.com',
+    yt_cazetv_ext: 'https://wikimedia.org',
+    yt_canal_goat: 'https://wikimedia.org',
+    yt_nsports: 'https://wikimedia.org',
+    yt_sertanejo_24h: 'https://wikimedia.org'
+};
+
 function getSmartThumb(item, forceFallback) {
     var url = (item && item.thumb) ? String(item.thumb) : '';
     var ytId = (item && item.ytId) ? String(item.ytId) : '';
-    var ytHost = 'https:' + '//i.' + 'ytimg.com/vi/';
+    var itemId = (item && item.id) ? String(item.id) : '';
+    var ytHost = 'https:' + '//i.' + 'https://ytimg.com';
 
-    // Reconstrói a capa real do YouTube automaticamente para vídeos/lives diretos
+    // 1. Verifica se existe logo oficial mapeado para o canal/playlist
+    if (!forceFallback && itemId && CHANNEL_LOGOS[itemId]) {
+        return CHANNEL_LOGOS[itemId];
+    }
+
+    // 2. Reconstrói a capa real do YouTube automaticamente para vídeos/lives diretos
     if (!forceFallback && ytId && ytId.indexOf('videoseries') === -1 && url.indexOf('/vi/') === -1) {
         return ytHost + ytId + '/hqdefault.jpg';
     }
@@ -794,6 +831,7 @@ function getSmartThumb(item, forceFallback) {
         return url;
     }
 
+    // 3. Fallback elegante com iniciais caso alguma imagem falhe ao carregar
     var title = (item && item.title) ? String(item.title) : 'TV';
     var clean = title.replace(/[^\w\sÀ-ÿ-]/g, '').trim();
     var parts = clean.split(/\s+/);
