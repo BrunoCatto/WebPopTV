@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CineTV Aberta - TV, Filmes e Séries Grátis</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta name="description" content="CineTV Aberta — Assista TV ao vivo gratuita, canais de notícias 24h, desenhos animados, filmes completos dublados e séries de domínio público direto no navegador.">
 <meta name="keywords" content="tv ao vivo gratis, assistir tv online, filmes dublados gratis, desenhos 24h, cinetv aberta, tv aberta online">
@@ -317,12 +318,12 @@ const IPTV_SOURCES = [
 ];
 
 const OFFICIAL_24H_CHANNELS = [
-             // 1. NOTÍCIAS AO VIVO 24H (Direto no player embutido do site — sempre puxa a live ativa)
+                 // 1. NOTÍCIAS AO VIVO 24H
     { source: 'youtube', mediaType: 'tv', id: 'yt_record_news', ytId: 'live_stream?channel=UCuiLR4p6wQ3xLEm15pEn1Xw', title: '🔴 Record News — Ao Vivo 24h', thumb: '', category: 'Notícias', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_jp_news', ytId: 'live_stream?channel=UCP391YRAjSOdM_bwievgaZA', title: '🔴 Jovem Pan News — Ao Vivo 24h', thumb: '', category: 'Notícias', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_sbt_news', ytId: 'live_stream?channel=UC376n347Ob5Lwzq2WGzF1AA', title: '🔴 SBT News — Ao Vivo 24h', thumb: '', category: 'Notícias', isFeatured: true },
+    { source: 'avod', mediaType: 'tv', id: 'yt_jp_news', url: 'https://youtube.com', title: '🔴 Jovem Pan News — Ao Vivo 24h [↗ YouTube]', thumb: '', category: 'Notícias', isFeatured: true },
+    { source: 'avod', mediaType: 'tv', id: 'yt_sbt_news', url: 'https://youtube.com', title: '🔴 SBT News — Ao Vivo 24h [↗ YouTube]', thumb: '', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_cnn_brasil', ytId: 'videoseries?list=UUvdwhh_fDyWccR42-rReZLw', title: '🔴 CNN Brasil — Plantão & Programas Ao Vivo', thumb: '', category: 'Notícias', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_band_news', ytId: 'live_stream?channel=UCoa-D_VfMkFrCYodrOC9-mA', title: '🔴 Band Jornalismo — Ao Vivo', thumb: '', category: 'Notícias', isFeatured: true },
+    { source: 'avod', mediaType: 'tv', id: 'yt_band_news', url: 'https://youtube.com', title: '🔴 Band Jornalismo — Ao Vivo [↗ YouTube]', thumb: '', category: 'Notícias', isFeatured: true },
 
     // 2. DESENHOS 24H (OFICIAL PT-BR)
     { source: 'youtube', mediaType: 'tv', id: 'yt_picapau_pizza', ytId: 'videoseries?list=UUiFg-2CjsG_xcSsHNjDeLpw', title: '🔴 Pica-Pau em Português — Maratona Oficial', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
@@ -816,8 +817,8 @@ function getSmartThumb(item, forceFallback) {
         return CHANNEL_LOGOS[itemId];
     }
 
-    // 2. Reconstrói a capa real do YouTube automaticamente para vídeos/lives diretos
-    if (!forceFallback && ytId && ytId.indexOf('videoseries') === -1 && url.indexOf('/vi/') === -1) {
+        // Reconstrói a capa real do YouTube automaticamente apenas para IDs de vídeo direto (11 caracteres)
+    if (!forceFallback && ytId && ytId.indexOf('videoseries') === -1 && ytId.indexOf('live_stream') === -1 && url.indexOf('/vi/') === -1) {
         return ytHost + ytId + '/hqdefault.jpg';
     }
 
