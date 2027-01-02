@@ -318,48 +318,47 @@ const IPTV_SOURCES = [
 ];
 
 const OFFICIAL_24H_CHANNELS = [
-                 // 1. NOTÍCIAS AO VIVO 24H
+    // 1. NOTÍCIAS AO VIVO 24H (Todos tocando embutidos no player do site)
     { source: 'youtube', mediaType: 'tv', id: 'yt_record_news', ytId: 'live_stream?channel=UCuiLR4p6wQ3xLEm15pEn1Xw', title: '🔴 Record News — Ao Vivo 24h', thumb: '', category: 'Notícias', isFeatured: true },
-     { source: 'youtube', mediaType: 'tv', id: 'yt_jp_news', ytId: 'yo9bzoqx5rs', title: '🔴 Jovem Pan News — Ao Vivo 24h', thumb: '', category: 'Notícias', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_jp_news', ytId: 'yo9bzoqx5rs', title: '🔴 Jovem Pan News — Ao Vivo 24h', thumb: '', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_sbt_news', ytId: 'Ak6N-bEcT3k', title: '🔴 SBT News — Ao Vivo 24h', thumb: '', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_cnn_brasil', ytId: 'videoseries?list=UUvdwhh_fDyWccR42-rReZLw', title: '🔴 CNN Brasil — Plantão & Programas Ao Vivo', thumb: '', category: 'Notícias', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_band_news', ytId: 'FBuNMiNVu1s', title: '🔴 BandNews FM — Ao Vivo', thumb: '', category: 'Notícias', isFeatured: true },
-  
-  // 2. DESENHOS 24H (OFICIAL PT-BR)
-    { source: 'youtube', mediaType: 'tv', id: 'yt_picapau_pizza', ytId: 'videoseries?list=UUiFg-2CjsG_xcSsHNjDeLpw', title: '🔴 Pica-Pau em Português — Maratona Oficial', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_picapau_antigo', ytId: 'SGNxHX-O_GA', title: '🔴 Pica-Pau Antigo — Episódios Clássicos 24/7', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_bob_esponja', ytId: 'videoseries?list=UUx68_7D0FoZSu_u0z7Qc8sQ', title: '🔴 Bob Esponja em Português — Maratona Oficial', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_dreamworks_pt', ytId: 'videoseries?list=PL3EsvsUp5DaUQ9wP0plQOCKZHFx9Z11PZ', title: '🧸 DreamWorks Kids — Shrek, Madagascar & Pica-Pau (696 Eps)', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_mr_bean_wildbrain', ytId: 'videoseries?list=PLjWraLqVPr3txol5aFLs7C7vUbkqL6H93', title: '🧸 Mr. Bean — WildBrain Português (413 Episódios)', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_monica_todos', ytId: 'videoseries?list=PLWduEF1R_tVZYNTH8ajFOEDkDT_hfIQL9', title: '🧸 Turma da Mônica — Todos os Episódios Completos', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_tom_jerry', ytId: 'videoseries?list=PL3xmbRfwl4FGi-ld7iY3Y9dHSPqquPy5L', title: '🧸 Tom & Jerry em Português — WB Kids Oficial', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_masha_urso', ytId: 'videoseries?list=PLNHb3esxun2lXvCd1IbIEIg9EPnggBhlf', title: '🧸 Masha e o Urso — Todos os Episódios Oficiais', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_bita', ytId: 'videoseries?list=PLnsTup3YJ74GiWqOwzHeQOwHnxHA5nSTe', title: '🧸 Mundo Bita — Maratona Completa', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_galinha', ytId: 'videoseries?list=UUBAb_DK4GYZqZR9MFA7y2Xg', title: '🧸 Galinha Pintadinha — Lançamentos & Clipes (Auto)', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_peppa', ytId: 'videoseries?list=UUvD9GB-E4q_TuMpwUtFBhLA', title: '🧸 Peppa Pig Brasil — Novos Episódios (Auto)', thumb: 'https://ytimg.com', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
 
-    // 3. SÉRIES & REALITY 24H
+    // 2. DESENHOS 24H (OFICIAL PT-BR — Embutidos no player)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_picapau_antigo', ytId: 'SGNxHX-O_GA', title: '🔴 Pica-Pau Antigo — Episódios Clássicos 24/7', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_picapau_pizza', ytId: 'videoseries?list=PLnKM4dFgKAoY2S6ubjJxruQqZ7Alji3wL', title: '🧸 Pica-Pau em Português — Maratona 1 Hora (283 Eps)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_bob_esponja', ytId: 'videoseries?list=PLoQ2lJzy0SnwRbLVgP19EIqSIBlYCk3tH', title: '🧸 Bob Esponja em Português — Maratona Oficial', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_dreamworks_pt', ytId: 'videoseries?list=PL3EsvsUp5DaUQ9wP0plQOCKZHFx9Z11PZ', title: '🧸 DreamWorks Kids — Shrek, Madagascar & Pica-Pau (696 Eps)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_mr_bean_wildbrain', ytId: 'videoseries?list=PLjWraLqVPr3txol5aFLs7C7vUbkqL6H93', title: '🧸 Mr. Bean — WildBrain Português (413 Eps)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_monica_todos', ytId: 'videoseries?list=PLWduEF1R_tVZYNTH8ajFOEDkDT_hfIQL9', title: '🧸 Turma da Mônica — Todos os Episódios Completos', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_tom_jerry', ytId: 'videoseries?list=PL3xmbRfwl4FGi-ld7iY3Y9dHSPqquPy5L', title: '🧸 Tom & Jerry em Português — WB Kids Oficial', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_masha_urso', ytId: 'videoseries?list=PLNHb3esxun2lXvCd1IbIEIg9EPnggBhlf', title: '🧸 Masha e o Urso — Todos os Episódios Oficiais', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_bita', ytId: 'videoseries?list=PLnsTup3YJ74GiWqOwzHeQOwHnxHA5nSTe', title: '🧸 Mundo Bita — Maratona Completa', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_galinha', ytId: 'videoseries?list=UUBAb_DK4GYZqZR9MFA7y2Xg', title: '🧸 Galinha Pintadinha — Lançamentos & Clipes (Auto)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_peppa', ytId: 'videoseries?list=UUvD9GB-E4q_TuMpwUtFBhLA', title: '🧸 Peppa Pig Brasil — Novos Episódios (Auto)', thumb: '', category: '🧸 Desenhos 24h (Oficial)', isFeatured: true },
+
+    // 3. SÉRIES & REALITY 24H (Embutidos no player)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_maratona_aeroporto', ytId: 'd24NkWc4gmw', title: '✈️ Super-Maratona 24h — O Melhor de Aventura e Sobrevivência', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
     { source: 'youtube', mediaType: 'tv', id: 'yt_maratona_largados', ytId: 'W6BC0r2HSa4', title: '🌿 Super-Maratona 24h — O Melhor de Largados e Pelados', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_maratona_aeroporto', ytId: 'd24NkWc4gmw', title: '✈️ Super-Maratona 24h — Aventura e Sobrevivência', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_maratona_aeroporto', ytId: 'videoseries?list=UUt6iLNEJT6v9VHm9hQ04W6g', title: '✈️ Discovery Brasil — Maratonas Aeroporto, Largados & Mais', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_discovery_full_eps', ytId: 'videoseries?list=PLQtKWvsWFC-ANvO_pz44Jl-_QGmH0vCX4', title: '🌍 Discovery Brasil — Episódios Completos (Largados, Febre do Ouro & Mais)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_history_completos', ytId: 'videoseries?list=PLAr322Yg8UkBB0P8s5BGyK1RkJU_G7byA', title: '🎬 History Brasil — Especiais & Documentários Completos', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_brasil', ytId: 'videoseries?list=PLaykzhmFt3JCnXMda1JIg8GVMPXkb-G1-', title: '🎬 A&E Brasil — Episódios Completos (Quem Dá Mais / Séries)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_48h', ytId: 'videoseries?list=PLaykzhmFt3JB2yaLE-edRc__gYhapwaFf', title: '🎬 A&E Brasil — As Primeiras 48 Horas (Eps Completos)', thumb: 'https://ytimg.com', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_discovery_full_eps', ytId: 'videoseries?list=PLQtKWvsWFC-ANvO_pz44Jl-_QGmH0vCX4', title: '🌍 Discovery Brasil — Episódios Completos (Largados, Febre do Ouro & Mais)', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_history_completos', ytId: 'videoseries?list=PLAr322Yg8UkBB0P8s5BGyK1RkJU_G7byA', title: '🎬 History Brasil — Especiais & Documentários Completos', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_brasil', ytId: 'videoseries?list=PLaykzhmFt3JCnXMda1JIg8GVMPXkb-G1-', title: '🎬 A&E Brasil — Episódios Completos (Quem Dá Mais / Séries)', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_ae_48h', ytId: 'videoseries?list=PLaykzhmFt3JB2yaLE-edRc__gYhapwaFf', title: '🎬 A&E Brasil — As Primeiras 48 Horas (Eps Completos)', thumb: '', category: '🎬 Séries & Reality 24h (Oficial)', isFeatured: true },
 
-    // 4. ANIMES 24H
-    { source: 'youtube', mediaType: 'tv', id: 'yt_anime_tms_pt', ytId: 'videoseries?list=PLj2Ugc-vxcWGLe5RMWi_La7kwJI81ZXUb', title: '⛩️ TMS Anime — Episódios Completos (PT-BR)', thumb: 'https://ytimg.com', category: '⛩️ Animes 24h (Oficial)', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_anime_sato', ytId: 'videoseries?list=UUp97m5W4y_X0qE1l-mF_LBA', title: '⛩️ Anime Sato Oficial — Séries & Tokusatsu (Auto)', thumb: 'https://ytimg.com', category: '⛩️ Animes 24h (Oficial)', isFeatured: true },
+    // 4. ANIMES 24H (Embutidos no player)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_anime_tms_pt', ytId: 'videoseries?list=PLj2Ugc-vxcWGLe5RMWi_La7kwJI81ZXUb', title: '⛩️ TMS Anime — Episódios Completos (PT-BR)', thumb: '', category: '⛩️ Animes 24h (Oficial)', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_anime_sato', ytId: 'videoseries?list=UUp97m5W4y_X0qE1l-mF_LBA', title: '⛩️ Anime Sato Oficial — Séries & Tokusatsu (Auto)', thumb: '', category: '⛩️ Animes 24h (Oficial)', isFeatured: true },
 
     // 5. ESPORTES AO VIVO
-    { source: 'avod', mediaType: 'tv', id: 'yt_cazetv_ext', url: 'https://youtube.com', title: '⚽ CazéTV Ao Vivo [↗ Abre no YouTube]', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_canal_goat', ytId: 'videoseries?list=UU_oToDrJ6uca7d1dFVBmLtg', title: '🐐 Canal GOAT — Futebol & Esportes Ao Vivo', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
-    { source: 'avod', mediaType: 'tv', id: 'yt_nsports', url: 'https://youtube.com', title: '🏆 N Sports — Transmissões Ao Vivo [↗ Abre no YouTube]', thumb: 'https://ytimg.com', category: 'Esportes', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_canal_goat', ytId: 'videoseries?list=UU_oToDrJ6uca7d1dFVBmLtg', title: '🐐 Canal GOAT — Futebol & Esportes Ao Vivo', thumb: '', category: 'Esportes', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_nsports', ytId: 'videoseries?list=UU7hE2X7a16mE6K9-N0L72_w', title: '🏆 N Sports — Transmissões & Melhores Momentos', thumb: '', category: 'Esportes', isFeatured: true },
+    { source: 'avod', mediaType: 'tv', id: 'yt_cazetv_ext', url: 'https://youtube.com', title: '⚽ CazéTV Ao Vivo [↗ Abre no YouTube]', thumb: '', category: 'Esportes', isFeatured: true },
 
-    // 6. MÚSICA & RÁDIOS 24/7
-    { source: 'youtube', mediaType: 'tv', id: 'yt_lofi_girl', ytId: 'jfKfPfyJRdk', title: '🎧 Lofi Girl — Rádio Beats 24/7 (Relaxar / Estudar)', thumb: 'https://ytimg.com', category: 'Música', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_lofi_synth', ytId: '4xDzrJKXOOY', title: '🌌 Synthwave Radio — Rádio Eletrônica & Retrô 24/7', thumb: 'https://ytimg.com', category: 'Música', isFeatured: true },
-    { source: 'youtube', mediaType: 'tv', id: 'yt_sertanejo_24h', ytId: 'videoseries?list=PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m', title: '🎶 Top Brasil — Clipes & Sucessos 24h (Oficial)', thumb: 'https://ytimg.com', category: 'Música', isFeatured: true }
+    // 6. MÚSICA & RÁDIOS 24/7 (Embutidos no player)
+    { source: 'youtube', mediaType: 'tv', id: 'yt_lofi_girl', ytId: 'jfKfPfyJRdk', title: '🎧 Lofi Girl — Rádio Beats 24/7 (Relaxar / Estudar)', thumb: '', category: 'Música', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_lofi_synth', ytId: '4xDzrJKXOOY', title: '🌌 Synthwave Radio — Rádio Eletrônica & Retrô 24/7', thumb: '', category: 'Música', isFeatured: true },
+    { source: 'youtube', mediaType: 'tv', id: 'yt_sertanejo_24h', ytId: 'videoseries?list=PL4fGSI1pDJn6jXS_Tv_N9B8Z0HTRVJE0m', title: '🎶 Top Brasil — Clipes & Sucessos 24h (Oficial)', thumb: '', category: 'Música', isFeatured: true }
 ];
 
 let currentTab = 'tv';
